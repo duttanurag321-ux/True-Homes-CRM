@@ -61,7 +61,8 @@ export function displayPhone(phone) {
 }
 
 export function whatsappLink(phone, message) {
-  const digits = (phone || '').replace(/[^\d]/g, '')
+  let digits = (phone || '').replace(/[^\d]/g, '')
+  if (digits.length === 10) digits = '91' + digits // wa.me needs the country code
   const base = `https://wa.me/${digits}`
   return message ? `${base}?text=${encodeURIComponent(message)}` : base
 }

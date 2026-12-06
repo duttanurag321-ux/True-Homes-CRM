@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
-import { PageLoader } from '../components/Loader.jsx'
+import { RowsSkeleton } from '../components/Loader.jsx'
 import { StagePill, OutcomePill } from '../components/Pills.jsx'
 import { formatDateHuman, toLocalDateStr } from '../lib/helpers.js'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
@@ -102,7 +102,7 @@ export default function ActivityLog() {
       </div>
 
       <div className="px-4 pb-10 space-y-2.5">
-        {loading && <PageLoader label="Loading activity…" />}
+        {loading && <RowsSkeleton rows={7} />}
 
         {!loading && tab === 'calls' && filteredActs.length === 0 && <EmptyNote text="No calls logged yet." />}
         {!loading &&

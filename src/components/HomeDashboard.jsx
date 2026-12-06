@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import RingProgress from './RingProgress.jsx'
 import { setPersisted } from '../lib/usePersistedState.js'
-import { PageLoader } from './Loader.jsx'
+import { HomeSkeleton } from './Loader.jsx'
 import { IconFire, IconInbox } from './Icons.jsx'
 import { todayStr, localDayBoundsUTC, localMonthBoundsUTC, formatTime } from '../lib/helpers.js'
 import { STAGES } from '../lib/constants.js'
@@ -133,7 +133,7 @@ export default function HomeDashboard() {
   // need to update within a second of every call log.
   useRegisterRefresh(load)
 
-  if (loading || !data) return <PageLoader compact label="Loading your day…" />
+  if (loading || !data) return <HomeSkeleton />
 
   const pct = data.svTarget ? Math.min(100, Math.round((data.monthlySvDone / data.svTarget) * 100)) : 0
   const remainingTarget = Math.max(data.svTarget - data.monthlySvDone, 0)

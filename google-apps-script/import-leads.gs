@@ -65,6 +65,8 @@ const COLUMN_ALIASES = {
   // matches "phone", "phone number", "contact number", etc., even if
   // a sheet happens to have one of those too.
   phone: ['mobile number'],
+  // Optional — only some forms ask for it. Exact header names only.
+  whatsapp: ['whatsapp number', 'whatsapp_number', 'whatsapp no', 'whatsapp', 'whats app number', 'whatsapp contact number'],
   notes: ['notes', 'message', 'comments', 'query'],
   source: ['source', 'campaign', 'ad name'],
   // Meta/Facebook attribution — these match the exact column names
@@ -84,6 +86,9 @@ const COLUMN_ALIASES = {
   metaIsOrganic: ['is_organic', 'is organic', 'organic'],
   metaPlatform: ['platform']
 }
+
+// Header of the funnel-status column in your sheets (case-insensitive).
+const LEAD_STATUS_HEADERS = ['lead_status', 'lead status']
 
 const DEFAULT_SOURCE = 'Facebook Ads' // must match a value in src/lib/constants.js LEAD_SOURCES
 
@@ -125,6 +130,14 @@ function importNewLeads() {
     totals.failed += result.failed
   }
 
+  // After importing, push any CRM stage changes back to the sheet's
+  // Lead_status column. Wrapped so a problem here can never stop imports.
+  try {
+    syncLeadStatusToSheet(SUPABASE_URL, SERVICE_KEY)
+  } catch (err) {
+    Logger.log('Lead_status sync failed (imports are unaffected): ' + err)
+  }
+
   Logger.log(
     `Import run complete across ${totals.sheetsScanned} sheet(s) (${totals.sheetsIgnored} tab(s) had no Name/Phone columns and were skipped) — ` +
       `imported: ${totals.imported}, duplicates skipped: ${totals.skippedDuplicate}, invalid skipped: ${totals.skippedInvalid}, failed: ${totals.failed}`
@@ -158,6 +171,7 @@ function importFromSheet(sheet, SUPABASE_URL, SERVICE_KEY, adminId) {
   const values = range.getValues()
 
   const notesCol = findColumn(headerRow, COLUMN_ALIASES.notes)
+  const whatsappCol = findColumn(headerRow, COLUMN_ALIASES.whatsapp)
   const sourceCol = findColumn(headerRow, COLUMN_ALIASES.source)
 
   // Meta attribution columns — all optional; a sheet without them (e.g.
@@ -228,6 +242,14 @@ function importFromSheet(sheet, SUPABASE_URL, SERVICE_KEY, adminId) {
       const notes = notesCol !== -1 ? String(row[notesCol] || '').trim() : ''
       const source = sourceCol !== -1 && row[sourceCol] ? String(row[sourceCol]).trim() : DEFAULT_SOURCE
       const metaFields = buildMetaFields(row, metaCols)
+      // WhatsApp number (only on forms that ask for it). Facebook often
+      // prefixes numbers with "p:" — strip that; keep it only if it has
+      // at least 10 digits.
+      let whatsappNumber = null
+      if (whatsappCol !== -1 && row[whatsappCol] !== '' && row[whatsappCol] != null) {
+        const rawWa = String(row[whatsappCol]).trim().replace(/^p:/i, '').trim()
+        if (rawWa.replace(/\D/g, '').length >= 10) whatsappNumber = rawWa
+      }
       const formAnswers = buildFormAnswers(row, questionCols)
       const budgetAnswer = budgetCol !== -1 && row[budgetCol] !== '' ? String(row[budgetCol]).trim() : null
       const visitPlan = visitPlanCol !== -1 && row[visitPlanCol] !== '' ? String(row[visitPlanCol]).trim() : null
@@ -269,6 +291,10 @@ function importFromSheet(sheet, SUPABASE_URL, SERVICE_KEY, adminId) {
         },
         metaFields
       )
+
+      // Only sent when present, so sheets without this column keep working
+      // exactly as before.
+      if (whatsappNumber) payload.whatsapp_number = whatsappNumber
 
       insertLead(SUPABASE_URL, SERVICE_KEY, payload)
 
@@ -422,6 +448,96 @@ function insertLead(url, key, payload) {
     muteHttpExceptions: true
   })
   if (resp.getResponseCode() >= 300) throw new Error('Insert failed: ' + resp.getContentText())
+}
+
+// ---- CRM -> Sheet "Lead_status" sync ------------------------------------
+
+/**
+ * Writes the CRM's funnel status (Intake / Qualified / Converted / Lost /
+ * Not qualified) into each Facebook lead's Lead_status cell, matching the
+ * row by the Meta lead ID in the "id" column. Only leads whose status
+ * changed since the last sync are fetched (a tiny query), and each is
+ * marked done only after its cell is written.
+ */
+function syncLeadStatusToSheet(SUPABASE_URL, SERVICE_KEY) {
+  const resp = UrlFetchApp.fetch(
+    `${SUPABASE_URL}/rest/v1/leads?select=meta_lead_id,fb_lead_status&fb_status_pending=eq.true&meta_lead_id=not.is.null&limit=150`,
+    { method: 'get', headers: supabaseHeaders(SERVICE_KEY), muteHttpExceptions: true }
+  )
+  if (resp.getResponseCode() >= 300) throw new Error('Fetching pending statuses failed: ' + resp.getContentText())
+  const pending = JSON.parse(resp.getContentText())
+  if (!pending.length) return
+
+  // meta_lead_id -> status wanted
+  const want = {}
+  pending.forEach((p) => {
+    if (p.meta_lead_id && p.fb_lead_status) want[String(p.meta_lead_id).trim()] = p.fb_lead_status
+  })
+
+  const done = {} // meta_lead_id -> status that was written (or already there)
+  const sheets = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheets()
+    .filter((s) => SHEETS_TO_SKIP.indexOf(s.getName()) === -1)
+
+  for (const sheet of sheets) {
+    const lastCol = sheet.getLastColumn()
+    const lastRow = sheet.getLastRow()
+    if (lastCol === 0 || lastRow < 2) continue
+    const headerRow = sheet.getRange(1, 1, 1, lastCol).getValues()[0]
+    const idCol = findColumn(headerRow, COLUMN_ALIASES.metaLeadId)
+    const statusCol = findColumn(headerRow, LEAD_STATUS_HEADERS)
+    if (idCol === -1 || statusCol === -1) continue
+
+    const ids = sheet.getRange(2, idCol + 1, lastRow - 1, 1).getValues()
+    const current = sheet.getRange(2, statusCol + 1, lastRow - 1, 1).getValues()
+    for (let i = 0; i < ids.length; i++) {
+      const id = String(ids[i][0] == null ? '' : ids[i][0]).trim()
+      if (!id || !Object.prototype.hasOwnProperty.call(want, id)) continue
+      const status = want[id]
+      if (String(current[i][0]).trim() !== status) {
+        sheet.getRange(i + 2, statusCol + 1).setValue(status)
+      }
+      done[id] = status
+    }
+  }
+
+  // Mark synced — only if the status is still the one we wrote, so a
+  // change made a moment ago is picked up on the next run instead of lost.
+  // Leads with no sheet row found are marked too, so they don't retry forever.
+  const notFound = Object.keys(want).filter((id) => !Object.prototype.hasOwnProperty.call(done, id))
+  if (notFound.length) Logger.log('Lead_status: no sheet row found for ' + notFound.length + ' lead(s), skipped.')
+  const byStatus = {}
+  Object.keys(want).forEach((id) => {
+    ;(byStatus[want[id]] = byStatus[want[id]] || []).push(id)
+  })
+  Object.keys(byStatus).forEach((status) => {
+    const list = byStatus[status].map((id) => '"' + id.replace(/"/g, '') + '"').join(',')
+    const r = UrlFetchApp.fetch(
+      `${SUPABASE_URL}/rest/v1/leads?meta_lead_id=in.(${encodeURIComponent(list)})&fb_lead_status=eq.${encodeURIComponent(status)}`,
+      {
+        method: 'patch',
+        headers: supabaseHeaders(SERVICE_KEY, { Prefer: 'return=minimal' }),
+        payload: JSON.stringify({ fb_status_pending: false }),
+        muteHttpExceptions: true
+      }
+    )
+    if (r.getResponseCode() >= 300) Logger.log('Could not mark synced: ' + r.getContentText())
+  })
+  Logger.log('Lead_status synced for ' + Object.keys(done).length + ' lead(s).')
+}
+
+/** Optional: run once to re-send every Facebook lead's current status to the sheet. */
+function resyncAllLeadStatuses() {
+  const props = PropertiesService.getScriptProperties()
+  const url = props.getProperty('SUPABASE_URL')
+  const key = props.getProperty('SUPABASE_SERVICE_ROLE_KEY')
+  const r = UrlFetchApp.fetch(`${url}/rest/v1/leads?meta_lead_id=not.is.null`, {
+    method: 'patch',
+    headers: supabaseHeaders(key, { Prefer: 'return=minimal' }),
+    payload: JSON.stringify({ fb_status_pending: true }),
+    muteHttpExceptions: true
+  })
+  Logger.log('Marked all Facebook leads for resync: HTTP ' + r.getResponseCode())
 }
 
 // ---- Trigger management -------------------------------------------

@@ -6,7 +6,7 @@ import TopBar from '../components/TopBar.jsx'
 import Sheet from '../components/Sheet.jsx'
 import { StagePill, OutcomePill } from '../components/Pills.jsx'
 import FollowUpSheet from '../components/FollowUpSheet.jsx'
-import { PageLoader } from '../components/Loader.jsx'
+import { DetailSkeleton } from '../components/Loader.jsx'
 import { IconWhatsapp, IconCall, IconCalendar, IconChevron } from '../components/Icons.jsx'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
 import {
@@ -97,7 +97,7 @@ export default function LeadDetail() {
     return (
       <div>
         <TopBar title="Lead" back fallback="/leads" />
-        <PageLoader label="Loading lead…" />
+        <DetailSkeleton />
       </div>
     )
   }
@@ -122,7 +122,7 @@ export default function LeadDetail() {
             <IconCall size={16} /> Call
           </a>
           <a
-            href={whatsappLink(lead.phone, `Hi ${lead.name.split(' ')[0]}, `)}
+            href={whatsappLink(lead.whatsapp_number || lead.phone, `Hi ${lead.name.split(' ')[0]}, `)}
             target="_blank"
             rel="noreferrer"
             className="press flex-1 py-3 rounded-xl bg-success text-white text-sm font-semibold flex items-center justify-center gap-2"
@@ -137,6 +137,7 @@ export default function LeadDetail() {
             <OutcomePill code={lead.call_status} size="lg" />
           </div>
           <Row label="Phone" value={displayPhone(lead.phone)} />
+          {lead.whatsapp_number && <Row label="WhatsApp Number" value={displayPhone(lead.whatsapp_number)} />}
           <Row label="Project" value={lead.project || '—'} />
           <Row label="Source" value={lead.source} />
           {lead.budget_answer && <Row label="Budget (from form)" value={lead.budget_answer} />}

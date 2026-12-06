@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
-import { PageLoader } from '../components/Loader.jsx'
+import { RowsSkeleton } from '../components/Loader.jsx'
 import { setPersisted } from '../lib/usePersistedState.js'
 import { todayStr, localMonthBoundsUTC } from '../lib/helpers.js'
 import { STAGES, CALL_OUTCOMES } from '../lib/constants.js'
@@ -130,7 +130,7 @@ export default function TeamPerformance() {
       <TopBar title="Team Performance" subtitle="This month — tap an agent to see their leads" />
 
       <div className="px-4 pb-10">
-        {loading && <PageLoader label="Loading team activity…" />}
+        {loading && <RowsSkeleton rows={5} />}
 
         {!loading && rows.length === 0 && (
           <div className="text-center py-16">

@@ -21,13 +21,19 @@ export default function BottomNav() {
               to={t.to}
               end={t.end}
               className={({ isActive }) =>
-                `flex-1 flex flex-col items-center gap-1 py-2.5 press ${
+                `flex-1 flex flex-col items-center gap-0.5 py-2 press ${
                   isActive ? 'text-accent' : 'text-muted'
                 }`
               }
             >
-              <t.icon size={19} />
-              <span className="text-[10px] font-medium tracking-tight">{t.label}</span>
+              {({ isActive }) => (
+                <>
+                  <span className={`px-4 py-1 rounded-full transition-colors ${isActive ? 'bg-accent/10' : ''}`}>
+                    <t.icon size={19} />
+                  </span>
+                  <span className={`text-[10px] tracking-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>{t.label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </div>

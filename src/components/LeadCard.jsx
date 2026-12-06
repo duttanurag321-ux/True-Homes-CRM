@@ -9,7 +9,7 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
 
   return (
     <div
-      className="bg-white rounded-2xl shadow-card border border-line/60 p-4 press cursor-pointer flex gap-3"
+      className="bg-white rounded-2xl shadow-card border border-line/60 p-4 press cursor-pointer flex gap-3 fade-in"
       onClick={() => (selectable ? onToggleSelect?.(lead.id) : navigate(`/leads/${lead.id}`))}
     >
       {selectable && (
@@ -31,21 +31,27 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
           </p>
           <p className="font-semibold text-[15px] truncate">{lead.name}</p>
           <p className="text-sm text-muted">{displayPhone(lead.phone)}</p>
+          {lead.whatsapp_number && (
+            <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">
+              <IconWhatsapp size={11} />
+              <span className="text-muted font-normal">WhatsApp number:</span> {displayPhone(lead.whatsapp_number)}
+            </p>
+          )}
         </div>
         <div className="flex gap-1.5 flex-shrink-0">
           <a
             href={telLink(lead.phone)}
             onClick={(e) => e.stopPropagation()}
-            className="press h-9 w-9 rounded-full bg-accent/10 text-accent flex items-center justify-center"
+            className="press h-10 w-10 rounded-full bg-accent/10 text-accent flex items-center justify-center ring-1 ring-accent/15"
           >
             <IconCall size={17} />
           </a>
           <a
-            href={whatsappLink(lead.phone, `Hi ${lead.name?.split(' ')[0] || ''}, `)}
+            href={whatsappLink(lead.whatsapp_number || lead.phone, `Hi ${lead.name?.split(' ')[0] || ''}, `)}
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="press h-9 w-9 rounded-full bg-success/10 text-success flex items-center justify-center"
+            className="press h-10 w-10 rounded-full bg-success/10 text-success flex items-center justify-center ring-1 ring-success/20"
           >
             <IconWhatsapp size={16} />
           </a>

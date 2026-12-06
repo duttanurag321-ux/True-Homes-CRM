@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
-import { PageLoader } from '../components/Loader.jsx'
+import { StatsSkeleton } from '../components/Loader.jsx'
 import { CALL_OUTCOMES } from '../lib/constants.js'
 import { usePersistedState } from '../lib/usePersistedState.js'
 import { todayStr, formatDateHuman, localDayBoundsUTC } from '../lib/helpers.js'
@@ -118,7 +118,7 @@ export default function DailyReport() {
       </div>
 
       {loading || !stats ? (
-        <PageLoader label="Crunching the numbers…" />
+        <div className="px-4 pb-8"><StatsSkeleton tiles={6} /></div>
       ) : (
         <div className="px-4 space-y-4 pb-8">
           <div className="grid grid-cols-2 gap-3">

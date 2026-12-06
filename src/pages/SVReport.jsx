@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
 import Sheet from '../components/Sheet.jsx'
-import { PageLoader } from '../components/Loader.jsx'
+import { RowsSkeleton } from '../components/Loader.jsx'
 import { usePersistedState } from '../lib/usePersistedState.js'
 import { displayPhone, toLocalDateStr, formatDateHuman } from '../lib/helpers.js'
 import { STAGES } from '../lib/constants.js'
@@ -176,7 +176,7 @@ export default function SVReport() {
       </div>
 
       <div className="px-4 pb-8">
-        {loading && <PageLoader label="Loading site visits…" />}
+        {loading && <RowsSkeleton rows={7} />}
         {!loading && (
           <div className="bg-white rounded-2xl border border-line/60 shadow-card divide-y divide-line overflow-hidden">
             {days.map((d) => {

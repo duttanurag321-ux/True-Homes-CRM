@@ -20,6 +20,7 @@ body {
 
 #root {
   overflow-y: auto;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
 }
@@ -96,5 +97,40 @@ body {
 @keyframes skeleton-shimmer {
   100% {
     transform: translateX(100%);
+  }
+}
+
+/* Skeleton bars — each bar shimmers on its own, so the effect is visible
+   on white cards too. Use <div className="sk h-3 w-1/3" />. */
+.sk {
+  position: relative;
+  overflow: hidden;
+  background: #ECE8DD;
+  border-radius: 9999px;
+}
+.sk-box {
+  border-radius: 14px;
+}
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Soft fade for cards/rows appearing after load */
+.fade-in {
+  animation: fade-in 0.28s ease both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

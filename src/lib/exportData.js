@@ -18,7 +18,7 @@ export async function exportLeadsToExcel() {
     supabase
       .from('leads')
       .select(
-        'id,name,phone,project,status,call_status,source,origin,assigned_to,budget_max,location_preference,purpose,notes,created_at,next_followup_date,next_followup_time,qualified_at,site_visit_at,booking_at'
+        'id,name,phone,whatsapp_number,project,status,call_status,source,origin,assigned_to,budget_max,location_preference,purpose,notes,created_at,next_followup_date,next_followup_time,qualified_at,site_visit_at,booking_at'
       )
       .order('created_at', { ascending: false }),
     supabase.from('profiles').select('id,full_name,email')
@@ -85,6 +85,7 @@ export async function exportLeadsToExcel() {
     Project: l.project || 'Unspecified',
     Name: l.name,
     Phone: l.phone,
+    'WhatsApp Number': l.whatsapp_number || '',
     Stage: stageLabel[l.status] || l.status,
     'Call Outcome': l.call_status ? outcomeLabel[l.call_status] || l.call_status : 'No calls yet',
     Source: l.source || '',
