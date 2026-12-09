@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { StagePill, OutcomePill } from './Pills.jsx'
 import { IconWhatsapp, IconCall, IconCalendar } from './Icons.jsx'
-import { displayPhone, whatsappLink, telLink, formatDateHuman, formatTime, formatINRCompact } from '../lib/helpers.js'
+import { ordinal, displayPhone, whatsappLink, telLink, formatDateHuman, formatTime, formatINRCompact } from '../lib/helpers.js'
 
 export default function LeadCard({ lead, onLogClick, showFollowUp = true, selectable = false, selected = false, onToggleSelect }) {
   const navigate = useNavigate()
@@ -29,7 +29,14 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
           <p className={`text-[11px] font-bold uppercase tracking-wide truncate mb-0.5 ${lead.project ? 'text-accent' : 'text-muted/70'}`}>
             {lead.project || 'Unspecified project'}
           </p>
-          <p className="font-semibold text-[15px] truncate">{lead.name}</p>
+          <p className="font-semibold text-[15px] truncate">
+            {lead.name}
+            {lead.enquiry_number > 1 && (
+              <span className="ml-2 align-middle text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                {ordinal(lead.enquiry_number)} enquiry
+              </span>
+            )}
+          </p>
           <p className="text-sm text-muted">{displayPhone(lead.phone)}</p>
           {lead.whatsapp_number && (
             <p className="text-xs text-success font-medium mt-0.5 flex items-center gap-1">

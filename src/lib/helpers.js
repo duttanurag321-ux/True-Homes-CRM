@@ -121,3 +121,10 @@ export function localMonthBoundsUTC(date = new Date()) {
   const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999)
   return { startISO: start.toISOString(), endISO: end.toISOString(), label: start.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) }
 }
+
+// 2 -> "2nd", 3 -> "3rd", 4 -> "4th", 11 -> "11th", 22 -> "22nd"
+export function ordinal(n) {
+  const v = n % 100
+  if (v >= 11 && v <= 13) return n + 'th'
+  return n + (['th', 'st', 'nd', 'rd'][n % 10] || 'th')
+}

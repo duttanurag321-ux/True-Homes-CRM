@@ -12,6 +12,7 @@ import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
 import {
   displayPhone,
   whatsappLink,
+  ordinal,
   telLink,
   formatDateHuman,
   formatTime,
@@ -106,7 +107,7 @@ export default function LeadDetail() {
     <div>
       <TopBar
         title={lead.name}
-        subtitle={lead.project || 'Unspecified project'}
+        subtitle={(lead.project || 'Unspecified project') + (lead.enquiry_number > 1 ? ` · ${ordinal(lead.enquiry_number)} enquiry` : '')}
         back
         fallback="/leads"
         right={
