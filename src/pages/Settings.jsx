@@ -5,6 +5,9 @@ import { supabase } from '../lib/supabase.js'
 import TopBar from '../components/TopBar.jsx'
 import { IconFire, IconInbox, IconLeads, IconReports } from '../components/Icons.jsx'
 import { exportLeadsToExcel } from '../lib/exportData.js'
+import NotificationSettings from '../components/NotificationSettings.jsx'
+import NotificationAdmin from '../components/NotificationAdmin.jsx'
+import { notificationsConfigured } from '../lib/notifications.js'
 
 export default function Settings() {
   const { user, profile, signOut } = useAuth()
@@ -137,13 +140,9 @@ export default function Settings() {
           <SettingsRow label="Role" value={profile?.role === 'admin' ? 'Admin' : 'Agent'} />
         </div>
 
-        <div className="bg-white rounded-2xl border border-line/60 shadow-card p-4">
-          <p className="text-sm font-semibold mb-1">Notifications</p>
-          <p className="text-xs text-muted">
-            Currently turned off for everyone to keep the app light on data usage. Ask your admin if
-            you'd like this switched back on.
-          </p>
-        </div>
+        <NotificationSettings />
+
+        {isAdmin && notificationsConfigured() && <NotificationAdmin />}
 
         {isAdmin && (
           <>
