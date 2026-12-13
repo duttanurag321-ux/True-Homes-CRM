@@ -1,11 +1,9 @@
-// Custom service worker (replaces the auto-generated one) so it can
-// handle Web Push events — showing a notification when one arrives,
-// and opening the right page when it's tapped.
+// Custom service worker. Keeps the original app-shell behaviour and adds
+// push-notification handling for Firebase Cloud Messaging (FCM).
 //
 // `self.__WB_MANIFEST` below is required: the build step replaces it
-// with the list of files to precache, same as the auto-generated
-// service worker did. It has to be assigned to something used, or the
-// bundler strips it out as dead code before the build step ever sees it.
+// with the list of files to precache. It has to be assigned to something
+// used, or the bundler strips it out as dead code.
 const PRECACHE_MANIFEST = self.__WB_MANIFEST
 self.__precacheManifest = PRECACHE_MANIFEST
 
@@ -19,35 +17,66 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim())
 })
 
-self.addEventListener('push', (event) => {
-  let data = {}
+// ---------------------------------------------------------------------------
+// Push messages. The server sends "data" messages only, so WE decide how to
+// show them: same `tag` replaces the earlier notification (no clutter / no
+// duplicates), and when the CRM is open and visible we show an in-app banner
+// instead of a system notification.
+// ---------------------------------------------------------------------------
+function readPayload(event) {
+  let raw = {}
   try {
-    data = event.data ? event.data.json() : {}
+    raw = event.data ? event.data.json() : {}
   } catch {
-    data = { title: 'True Homes', body: event.data ? event.data.text() : '' }
+    raw = { title: 'True Homes', body: event.data ? event.data.text() : '' }
   }
-
-  const title = data.title || 'True Homes'
-  const options = {
-    body: data.body || '',
-    icon: `${APP_SCOPE}icon-192.png`,
-    badge: `${APP_SCOPE}icon-192.png`,
-    tag: data.tag,
-    data: { url: data.url || APP_SCOPE }
+  // FCM wraps custom fields in `data`; older/plain pushes put them at the top.
+  const d = raw && typeof raw.data === 'object' && raw.data ? raw.data : raw
+  const n = raw && typeof raw.notification === 'object' && raw.notification ? raw.notification : {}
+  return {
+    title: d.title || n.title || 'True Homes',
+    body: d.body || n.body || '',
+    path: d.path || '',
+    tag: d.tag || undefined,
+    kind: d.kind || '',
+    ts: Number(d.ts) || Date.now()
   }
+}
 
-  event.waitUntil(self.registration.showNotification(title, options))
+self.addEventListener('push', (event) => {
+  const m = readPayload(event)
+  event.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      const visible = wins.filter((c) => c.url.startsWith(APP_SCOPE) && c.visibilityState === 'visible')
+      if (visible.length) {
+        visible.forEach((c) => c.postMessage({ type: 'th-push', title: m.title, body: m.body, path: m.path }))
+        return // CRM is open on screen: in-app banner only
+      }
+      await self.registration.showNotification(m.title, {
+        body: m.body,
+        icon: `${APP_SCOPE}icon-192.png`,
+        badge: `${APP_SCOPE}favicon-32.png`,
+        tag: m.tag, // same tag = replaces the old one
+        renotify: false,
+        timestamp: m.ts,
+        data: { path: m.path }
+      })
+    })()
+  )
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = event.notification.data?.url || APP_SCOPE
+  const path = String(event.notification.data?.path || '').replace(/^\/+/, '')
+  const url = APP_SCOPE + path // always inside our own app scope
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientsArr) => {
       const existing = clientsArr.find((c) => c.url.startsWith(APP_SCOPE))
       if (existing) {
-        existing.navigate(url)
+        // Tell the open app to navigate in-app (no reload, no data re-download).
+        existing.postMessage({ type: 'th-open', path: '/' + path })
         return existing.focus()
       }
       return self.clients.openWindow(url)
