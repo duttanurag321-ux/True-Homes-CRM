@@ -64,7 +64,7 @@ export default function NotificationSettings() {
   const disable = () => run(async () => { await disableOnThisDevice(); await load(); setInfo('Notifications are off for this phone.') })
   const test = () => run(async () => {
     const r = await api('/api/test', { method: 'POST', body: {} })
-    setInfo(r.ok ? 'Test sent. It should appear in a few seconds. If it does not, see "Not receiving?" below.' : 'The test could not be delivered' + (r.removed_invalid ? ' — this phone was removed because its registration expired. Tap Enable again.' : '.'))
+    setInfo(r.ok ? 'Test sent. It should appear in a few seconds. If it does not, see "Not receiving?" below.' : 'The test could not be delivered' + (r.removed_invalid ? ' — this phone was removed because its registration expired. Tap Enable again.' : '.') + (r.detail ? ' Reason: ' + r.detail : ''))
     await load()
   })
   const savePref = (patch) => run(async () => {
