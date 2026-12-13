@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { releaseDeviceOnLogout } from './notifications.js'
 
 const AuthContext = createContext(null)
 
@@ -46,7 +47,10 @@ export function AuthProvider({ children }) {
     user: session?.user ?? null,
     profile,
     loading: session === undefined,
-    signOut: () => supabase.auth.signOut()
+    signOut: async () => {
+      await releaseDeviceOnLogout() // best effort, never blocks logout for long
+      return supabase.auth.signOut()
+    }
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
