@@ -19,6 +19,9 @@ import SVReport from './pages/SVReport.jsx'
 import Settings from './pages/Settings.jsx'
 import TeamPerformance from './pages/TeamPerformance.jsx'
 import ActivityLog from './pages/ActivityLog.jsx'
+import ForegroundToast from './components/ForegroundToast.jsx'
+import { syncDeviceOnStart } from './lib/notifications.js'
+import { useEffect } from 'react'
 
 function ScrollRestoration() {
   useScrollRestoration()
@@ -36,9 +39,15 @@ function Protected({ children }) {
 export default function App() {
   const { user } = useAuth()
 
+  // Quietly keeps this phone's notification registration fresh (max once a day, no-op if never enabled).
+  useEffect(() => {
+    if (user?.id) syncDeviceOnStart(user.id)
+  }, [user?.id])
+
   return (
     <div className="min-h-screen bg-base">
       <ScrollRestoration />
+      {user && <ForegroundToast />}
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
         <Route
