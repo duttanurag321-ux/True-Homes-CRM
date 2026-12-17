@@ -222,16 +222,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-/* iPhone home-screen app (black-translucent status bar): iOS makes the app
-   area shorter than the screen by the status-bar height, leaving an empty
-   strip at the bottom. index.html measures the real screen height into
-   --app-h; the body then fills the whole screen, and transform makes fixed
-   parts (bottom menu, sheets, banners) sit on the real screen edges. */
-html.ios-pwa body {
-  bottom: auto;
-  height: var(--app-h, 100%);
-  transform: translateZ(0);
-}
 
 #root {
   overflow-y: auto;
