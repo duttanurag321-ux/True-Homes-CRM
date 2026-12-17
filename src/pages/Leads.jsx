@@ -208,12 +208,15 @@ export default function Leads() {
       />
 
       <div className="px-4 mt-2 mb-3 flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 bg-white rounded-xl border border-line px-3 py-2.5">
+        <div className="search-pill flex-1 flex items-center gap-2 bg-white rounded-full border border-line px-4 py-2.5">
           <IconSearch size={17} className="text-muted" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, phone, location"
+            type="search"
+            enterKeyHint="search"
+            aria-label="Search"
             className="flex-1 text-sm outline-none bg-transparent"
           />
         </div>

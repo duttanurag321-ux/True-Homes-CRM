@@ -53,8 +53,9 @@ export default function Login() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full name"
+              autoComplete="name"
               required
-              className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
+              className="w-full rounded-full border border-line px-5 py-3.5"
             />
           )}
           <input
@@ -62,17 +63,21 @@ export default function Login() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
             required
-            className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
+            className="w-full rounded-full border border-line px-5 py-3.5"
           />
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             required
             minLength={6}
-            className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
+            className="w-full rounded-full border border-line px-5 py-3.5"
           />
 
           {error && <p className="text-sm text-danger font-medium">{error}</p>}
