@@ -1,33 +1,55 @@
 /** @type {import('tailwindcss').Config} */
+// Colours come from CSS variables (see src/styles/index.css) so the whole app
+// switches between light and dark mode without touching any page.
+const c = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
+// bg-white = the glass "surface" colour: slightly see-through in light mode.
+const surface = ({ opacityValue }) =>
+  opacityValue === undefined
+    ? 'rgb(var(--surface) / var(--surface-a))'
+    : `rgb(var(--surface) / calc(var(--surface-a) * ${opacityValue}))`
+
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', 'Inter', 'system-ui', 'sans-serif']
+        sans: ['"Outfit Variable"', 'Outfit', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'system-ui', 'sans-serif']
       },
       colors: {
-        base: '#F7F5F0',
-        card: '#FFFFFF',
-        ink: '#1B1E1B',
-        muted: '#75736A',
-        line: '#E7E2D6',
-        accent: {
-          DEFAULT: '#B08D3E',
-          dark: '#8A6C2C'
-        },
-        success: '#34C759',
-        danger: '#FF3B30',
-        warning: '#FF9500',
+        base: c('base'),
+        card: c('surface'),
+        ink: c('ink'),
+        muted: c('muted'),
+        line: c('line'),
+        accent: { DEFAULT: c('accent-text'), dark: c('accent-text') },
+        success: c('success'),
+        danger: c('danger'),
+        warning: c('warning'),
         purple: '#5E5CE6',
-        teal: '#30B0C7'
+        teal: '#30B0C7',
+        peach: c('peach'),
+        periwinkle: c('periwinkle')
       },
+      // Solid "dark pill" fills (primary buttons, active chips, active tab).
+      // Black in light mode, soft indigo in dark mode; text on them stays white.
+      backgroundColor: {
+        white: surface,
+        sheet: c('surface-solid'),
+        ink: c('solid'),
+        accent: { DEFAULT: c('solid'), dark: c('solid') }
+      },
+      borderColor: { ink: c('solid'), accent: c('accent-text') },
       boxShadow: {
-        card: '0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)',
-        pop: '0 4px 14px rgba(176,141,62,0.30)'
+        card: 'var(--shadow-card)',
+        pop: 'var(--shadow-pop)'
       },
       borderRadius: {
-        xl2: '1.25rem'
+        xl: '1.25rem',
+        '2xl': '1.75rem',
+        '3xl': '2rem',
+        xl2: '1.75rem'
       }
     }
   },

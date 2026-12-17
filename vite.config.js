@@ -15,15 +15,17 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.js',
       injectManifest: {
-        injectionPoint: 'self.__WB_MANIFEST'
+        injectionPoint: 'self.__WB_MANIFEST',
+        // include the font so the app looks right with no internet
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,webmanifest}']
       },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'True Homes',
         short_name: 'True Homes',
         description: 'True Homes — real estate lead & pipeline CRM',
-        theme_color: '#B08D3E',
-        background_color: '#F7F5F0',
+        theme_color: '#EEF1F9',
+        background_color: '#EEF1F9',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/True-Homes-CRM/',

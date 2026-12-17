@@ -2,15 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
-  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#EEF1F9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-title" content="True Homes" />
   <link rel="icon" type="image/png" href="/True-Homes-CRM/favicon-32.png" />
   <link rel="apple-touch-icon" href="/True-Homes-CRM/apple-touch-icon.png" />
   <link rel="manifest" href="/True-Homes-CRM/manifest.webmanifest" />
   <title>True Homes</title>
+  <script>
+    // Apply saved theme + text size before first paint, so there is no flash of the wrong colours.
+    ;(function () {
+      try {
+        var t = localStorage.getItem('th_theme') || 'auto'
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark')
+        var sizes = { standard: '100%', large: '112.5%', xlarge: '125%' }
+        var z = sizes[localStorage.getItem('th_text_size')]
+        if (z) document.documentElement.style.setProperty('--app-font-size', z)
+        var m = document.querySelector('meta[name="theme-color"]')
+        if (m) m.setAttribute('content', dark ? '#0D0F17' : '#EEF1F9')
+      } catch (e) {}
+    })()
+  </script>
   <script type="text/javascript">
     // Other half of the GitHub Pages SPA fix — see public/404.html. Restores
     // the real intended path (e.g. /leads/abc123) before React Router mounts,
