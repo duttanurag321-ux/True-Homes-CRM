@@ -56,7 +56,7 @@ self.addEventListener('push', (event) => {
       await self.registration.showNotification(m.title, {
         body: m.body,
         icon: `${APP_SCOPE}icon-192.png`,
-        badge: `${APP_SCOPE}favicon-32.png`,
+        badge: `${APP_SCOPE}badge-72.png`,
         tag: m.tag, // same tag = replaces the old one
         renotify: false,
         timestamp: m.ts,

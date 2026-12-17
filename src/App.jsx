@@ -23,6 +23,9 @@ import ForegroundToast from './components/ForegroundToast.jsx'
 import OfflineBanner from './components/OfflineBanner.jsx'
 import { syncDeviceOnStart } from './lib/notifications.js'
 import { useEffect } from 'react'
+import { supabase } from './lib/supabase.js'
+import { setPersisted } from './lib/usePersistedState.js'
+import { LEAD_LIST_COLUMNS } from './lib/constants.js'
 
 function ScrollRestoration() {
   useScrollRestoration()
@@ -38,7 +41,18 @@ function Protected({ children }) {
 }
 
 export default function App() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
+
+  // Warm-up: fetch the Leads list in the background as soon as we know who is
+  // signed in, so tapping the Leads tab opens instantly with data on screen.
+  useEffect(() => {
+    if (!user?.id || !profile) return
+    let q = supabase.from('leads').select(LEAD_LIST_COLUMNS).order('created_at', { ascending: false })
+    if (profile.role !== 'admin') q = q.eq('assigned_to', user.id)
+    q.then(({ data }) => {
+      if (data) setPersisted('leads:data', data)
+    })
+  }, [user?.id, profile?.role]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Quietly keeps this phone's notification registration fresh (max once a day, no-op if never enabled).
   useEffect(() => {
@@ -57,7 +71,7 @@ export default function App() {
             <Protected>
               <RefreshProvider>
                 <PullToRefresh />
-                <div className="pb-24 safe-top">
+                <div id="page-shell" className="pb-24 safe-top">
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/work" element={<WorkQueue />} />
