@@ -73,7 +73,7 @@ export default function App() {
             <Protected>
               <RefreshProvider>
                 <PullToRefresh />
-                <div id="page-shell" className="pb-24 safe-top">
+                <div id="page-shell" style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}>
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/work" element={<WorkQueue />} />
