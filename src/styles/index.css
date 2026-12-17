@@ -80,12 +80,17 @@ button:disabled, [aria-busy='true'] {
   cursor: not-allowed;
 }
 
-/* Form fields follow the theme; 16px minimum stops iOS zooming on focus. */
+/* Form fields follow the theme; 16px minimum stops iOS zooming on focus.
+   Colours sit inside :where() (zero specificity) so a field's own classes
+   (e.g. bg-transparent in the search boxes) always win — otherwise a grey
+   box shows inside rounded containers. */
 input:not([type='checkbox']):not([type='radio']):not([type='range']),
 select,
 textarea {
   font-family: inherit;
   font-size: max(1rem, 16px) !important;
+}
+:where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
   color: rgb(var(--ink));
   background-color: rgb(var(--field));
   border-color: rgb(var(--line));
@@ -93,6 +98,28 @@ textarea {
 input::placeholder,
 textarea::placeholder {
   color: rgb(var(--muted) / 0.7);
+}
+/* Saved email/password (autofill): stop the browser painting its own
+   yellow/blue block over the rounded field; keep our colours instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: rgb(var(--ink));
+  caret-color: rgb(var(--ink));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--field)) inset !important;
+  box-shadow: 0 0 0 1000px rgb(var(--field)) inset !important;
+  transition: background-color 600000s 0s, color 600000s 0s;
+}
+input:autofill {
+  -webkit-text-fill-color: rgb(var(--ink));
+  box-shadow: 0 0 0 1000px rgb(var(--field)) inset !important;
+}
+/* inside a search pill the field is see-through, so autofill matches the pill */
+.search-pill input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--surface)) inset !important;
+  box-shadow: 0 0 0 1000px rgb(var(--surface)) inset !important;
 }
 .input {
   width: 100%;
@@ -105,10 +132,15 @@ textarea::placeholder {
   outline: 2px solid rgb(var(--periwinkle) / 0.6);
   outline-offset: 1px;
 }
-:focus-visible {
+:where(:focus-visible) {
   outline: 2px solid rgb(var(--periwinkle));
   outline-offset: 2px;
 }
+/* Search pill: one clean ring on the pill, none on the field inside it. */
+.search-pill { transition: box-shadow 0.15s ease; }
+.search-pill:focus-within { box-shadow: 0 0 0 2px rgb(var(--periwinkle) / 0.55); }
+.search-pill input { outline: none !important; background: transparent !important; border: 0; min-width: 0; -webkit-appearance: none; appearance: none; }
+.search-pill input::-webkit-search-decoration { -webkit-appearance: none; }
 
 /* Peach highlight tile (the "Total Sales" tile in the design) */
 .tile-peach {
