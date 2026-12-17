@@ -21,6 +21,7 @@ import TeamPerformance from './pages/TeamPerformance.jsx'
 import ActivityLog from './pages/ActivityLog.jsx'
 import ForegroundToast from './components/ForegroundToast.jsx'
 import OfflineBanner from './components/OfflineBanner.jsx'
+import IosInstallHint from './components/IosInstallHint.jsx'
 import { syncDeviceOnStart } from './lib/notifications.js'
 import { useEffect } from 'react'
 import { supabase } from './lib/supabase.js'
@@ -62,6 +63,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <ScrollRestoration />
+      <IosInstallHint />
       {user && <ForegroundToast />}
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
