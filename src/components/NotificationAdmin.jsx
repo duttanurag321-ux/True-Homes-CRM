@@ -46,14 +46,14 @@ export default function NotificationAdmin() {
                   <p className="text-sm font-semibold">Notification system</p>
                   <p className="text-[11px] text-muted">Switch OFF to pause everything. The CRM itself is not affected.</p>
                 </div>
-                <Toggle label="Notification system" on={d.config.enabled === '1'} disabled={busy} onChange={(v) => setCfg({ enabled: v ? '1' : '0' })} />
+                <Toggle on={d.config.enabled === '1'} disabled={busy} onChange={(v) => setCfg({ enabled: v ? '1' : '0' })} />
               </div>
 
               <div className="divide-y divide-line">
                 {CATS.map(([k, l]) => (
                   <div key={k} className="flex items-center justify-between py-2">
                     <span className="text-sm">{l}</span>
-                    <Toggle label={l} on={d.config[k] === '1'} disabled={busy} onChange={(v) => setCfg({ [k]: v ? '1' : '0' })} />
+                    <Toggle on={d.config[k] === '1'} disabled={busy} onChange={(v) => setCfg({ [k]: v ? '1' : '0' })} />
                   </div>
                 ))}
               </div>
@@ -83,7 +83,7 @@ export default function NotificationAdmin() {
                 <p className="text-sm font-semibold mb-1">Send an announcement</p>
                 <input value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="w-full border border-line rounded-lg px-3 py-2 text-sm mb-2" />
                 <textarea value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Message (max 200 characters)" rows={2} className="w-full border border-line rounded-lg px-3 py-2 text-sm" />
-                <button disabled={busy || !title.trim() || !text.trim()} onClick={() => run(async () => { await api('/api/admin/announce', { method: 'POST', body: { title, body: text } }); setTitle(''); setText('') }, 'Announcement queued — it goes out within a few minutes.')} className="press mt-2 w-full py-2.5 rounded-full bg-accent text-white text-sm font-semibold disabled:opacity-50">Send to everyone</button>
+                <button disabled={busy || !title.trim() || !text.trim()} onClick={() => run(async () => { await api('/api/admin/announce', { method: 'POST', body: { title, body: text } }); setTitle(''); setText('') }, 'Announcement queued — it goes out within a few minutes.')} className="press mt-2 w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold disabled:opacity-50">Send to everyone</button>
               </div>
 
               <div>

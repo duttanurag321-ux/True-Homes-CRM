@@ -147,7 +147,7 @@ export default function HomeDashboard() {
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{data.monthLabel}</p>
           <p className="font-medium text-[1.0625rem] mt-0.5">Site Visits</p>
-          <p className="text-4xl font-semibold font-rounded tracking-tight tabular-nums mt-1">
+          <p className="text-4xl font-light tabular-nums mt-1">
             {data.monthlySvDone}
             <span className="text-sm text-muted font-medium"> / {data.svTarget}</span>
           </p>
@@ -217,7 +217,7 @@ export default function HomeDashboard() {
 function MiniStat({ value, label, color }) {
   return (
     <div className="tile-glass rounded-3xl py-3">
-      <p className="text-3xl font-semibold font-rounded tracking-tight tabular-nums" style={color ? { color } : {}}>
+      <p className="text-3xl font-light tabular-nums" style={color ? { color } : {}}>
         {value}
       </p>
       <p className="text-xs text-muted mt-0.5">{label}</p>
@@ -234,7 +234,7 @@ function StatTile({ label, value, icon, hint, peach }) {
         )}
         <span className="leading-tight">{label}</span>
       </div>
-      <p className="text-4xl font-semibold font-rounded tracking-tight tabular-nums mt-4">{value}</p>
+      <p className="text-4xl font-light tabular-nums mt-4">{value}</p>
       {hint && <p className="text-xs text-muted mt-1">{hint}</p>}
     </div>
   )
