@@ -39,11 +39,11 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center px-6 bg-base">
+    <div className="min-h-screen flex flex-col justify-center px-6">
       <div className="max-w-sm mx-auto w-full">
         <div className="text-center mb-10">
-          <img src="/true-homes-crm/icon-192.png" alt="True Homes" className="h-20 w-20 rounded-2xl mx-auto mb-4 shadow-pop" />
-          <h1 className="text-[28px] font-bold tracking-tight">True Homes</h1>
+          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="True Homes" className="h-20 w-20 rounded-[1.75rem] mx-auto mb-4 shadow-card" />
+          <h1 className="text-[1.75rem] font-medium tracking-tight">True Homes</h1>
           <p className="text-muted text-sm mt-1">Your dream home comes true.</p>
         </div>
 
@@ -54,7 +54,7 @@ export default function Login() {
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full name"
               required
-              className="w-full rounded-xl border border-line px-4 py-3 text-[15px] bg-white"
+              className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
             />
           )}
           <input
@@ -63,7 +63,7 @@ export default function Login() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email"
             required
-            className="w-full rounded-xl border border-line px-4 py-3 text-[15px] bg-white"
+            className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
           />
           <input
             type="password"
@@ -72,7 +72,7 @@ export default function Login() {
             placeholder="Password"
             required
             minLength={6}
-            className="w-full rounded-xl border border-line px-4 py-3 text-[15px] bg-white"
+            className="w-full rounded-full border border-line px-5 py-3.5 bg-white"
           />
 
           {error && <p className="text-sm text-danger font-medium">{error}</p>}
@@ -81,7 +81,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="press w-full py-3.5 rounded-xl bg-accent text-white font-semibold disabled:opacity-50"
+            className="press w-full py-4 rounded-full bg-accent text-white font-semibold disabled:opacity-50"
           >
             {loading ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           </button>

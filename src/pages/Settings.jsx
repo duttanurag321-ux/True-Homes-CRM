@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase.js'
 import TopBar from '../components/TopBar.jsx'
 import { IconFire, IconInbox, IconLeads, IconReports } from '../components/Icons.jsx'
 import { exportLeadsToExcel } from '../lib/exportData.js'
+import AppearanceSettings from '../components/AppearanceSettings.jsx'
 import NotificationSettings from '../components/NotificationSettings.jsx'
 import NotificationAdmin from '../components/NotificationAdmin.jsx'
 import { notificationsConfigured } from '../lib/notifications.js'
@@ -140,6 +141,8 @@ export default function Settings() {
           <SettingsRow label="Role" value={profile?.role === 'admin' ? 'Admin' : 'Agent'} />
         </div>
 
+        <AppearanceSettings />
+
         <NotificationSettings />
 
         {isAdmin && notificationsConfigured() && <NotificationAdmin />}
@@ -205,7 +208,7 @@ export default function Settings() {
               <button
                 onClick={handleExport}
                 disabled={exporting}
-                className="press w-full py-3 rounded-xl bg-ink text-white font-semibold text-sm disabled:opacity-50"
+                className="press w-full py-3 rounded-full bg-ink text-white font-semibold text-sm disabled:opacity-50"
               >
                 {exporting ? 'Preparing export…' : 'Download Excel file'}
               </button>
@@ -288,7 +291,7 @@ export default function Settings() {
                 <button
                   onClick={saveSvTarget}
                   disabled={savingTarget || String(svTarget) === svTargetInput}
-                  className="press px-4 py-2 rounded-xl bg-accent text-white text-sm font-semibold disabled:opacity-50"
+                  className="press px-4 py-2 rounded-full bg-accent text-white text-sm font-semibold disabled:opacity-50"
                 >
                   {savingTarget ? 'Saving…' : 'Save'}
                 </button>

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import TopBar from '../components/TopBar.jsx'
 import { LEAD_SOURCES, SQFT_PER_KATHA } from '../lib/constants.js'
 import { normalizeIndianPhone } from '../lib/helpers.js'
+import { useDraft } from '../lib/useDraft.js'
 
 const empty = {
   name: '',
@@ -29,6 +30,25 @@ export default function LeadForm() {
   const [form, setForm] = useState(empty)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const lock = useRef(false) // blocks a double tap before React has re-rendered
+  const dirty = useRef(false)
+  const serverForm = useRef(empty)
+  const [draftBanner, setDraftBanner] = useState(false)
+
+  // Whatever is typed is kept on this phone until the lead is saved, so a
+  // call, a lost signal or a closed tab does not lose it.
+  const { restored, save: saveDraft, discard } = useDraft(editing ? 'lead-edit:' + id : 'lead-new', (f) =>
+    Object.entries(f).some(([k, v]) => k !== 'source' && v !== '' && v != null)
+  )
+
+  useEffect(() => {
+    if (editing) return
+    if (restored) {
+      setForm({ ...empty, ...restored })
+      setDraftBanner(true)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     if (!editing) return
@@ -38,16 +58,35 @@ export default function LeadForm() {
       .eq('id', id)
       .single()
       .then(({ data }) => {
-        if (data) setForm({ ...empty, ...data })
+        if (data) {
+          serverForm.current = { ...empty, ...data }
+          setForm(restored ? { ...serverForm.current, ...restored } : serverForm.current)
+          if (restored) setDraftBanner(true)
+        }
       })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, editing])
 
+  useEffect(() => {
+    if (dirty.current) saveDraft(form)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form])
+
   function set(field, value) {
+    dirty.current = true
     setForm((f) => ({ ...f, [field]: value }))
+  }
+
+  function discardDraft() {
+    discard()
+    dirty.current = false
+    setForm(editing ? serverForm.current : empty)
+    setDraftBanner(false)
   }
 
   // Plot size fields auto-convert both ways — 1 katha = 720 sq ft.
   function setSqft(value) {
+    dirty.current = true
     setForm((f) => ({
       ...f,
       sqft: value,
@@ -55,6 +94,7 @@ export default function LeadForm() {
     }))
   }
   function setKatha(value) {
+    dirty.current = true
     setForm((f) => ({
       ...f,
       katha: value,
@@ -64,6 +104,7 @@ export default function LeadForm() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (lock.current) return
     setError('')
     if (!form.name.trim()) return setError('Name is required.')
     if (!form.phone.trim()) return setError('Phone number is required.')
@@ -73,6 +114,7 @@ export default function LeadForm() {
     // already-contacted lead still needs a valid date, same as before.
     if (editing && !form.next_followup_date) return setError('A follow-up date is required.')
 
+    lock.current = true
     setSaving(true)
     try {
       const payload = {
@@ -93,6 +135,7 @@ export default function LeadForm() {
       if (editing) {
         const { error } = await supabase.from('leads').update({ ...payload, updated_at: new Date().toISOString() }).eq('id', id)
         if (error) throw error
+        discard()
         navigate(`/leads/${id}`)
       } else {
         const { data, error } = await supabase
@@ -101,11 +144,13 @@ export default function LeadForm() {
           .select()
           .single()
         if (error) throw error
+        discard()
         navigate(`/leads/${data.id}`)
       }
     } catch (err) {
       setError(err.message)
     } finally {
+      lock.current = false
       setSaving(false)
     }
   }
@@ -113,7 +158,15 @@ export default function LeadForm() {
   return (
     <div>
       <TopBar title={editing ? 'Edit Lead' : 'New Lead'} back />
-      <form onSubmit={handleSubmit} className="px-4 mt-2 space-y-4 pb-10">
+      <form onSubmit={handleSubmit} className="px-5 mt-2 space-y-4 pb-32">
+        {draftBanner && (
+          <div className="flex items-center justify-between gap-3 rounded-3xl bg-white border border-white/70 dark:border-white/10 shadow-card px-4 py-3 text-sm">
+            <span>We kept what you typed last time.</span>
+            <button type="button" onClick={discardDraft} className="press font-medium text-accent underline">
+              Start fresh
+            </button>
+          </div>
+        )}
         <Field label="Name">
           <input value={form.name} onChange={(e) => set('name', e.target.value)} className="input" placeholder="Full name" />
         </Field>
@@ -159,7 +212,7 @@ export default function LeadForm() {
         </Field>
 
         {editing && (
-          <div className="bg-white rounded-2xl border border-line p-4">
+          <div className="bg-white rounded-3xl border border-white/70 dark:border-white/10 shadow-card p-5">
             <p className="text-sm font-semibold mb-3">Next follow-up</p>
             <Field label="Next action">
               <input value={form.next_action} onChange={(e) => set('next_action', e.target.value)} className="input" />
@@ -183,12 +236,11 @@ export default function LeadForm() {
 
         {error && <p className="text-sm text-danger font-medium">{error}</p>}
 
-        <button type="submit" disabled={saving} className="press w-full py-3.5 rounded-xl bg-accent text-white font-semibold disabled:opacity-50">
+        <button type="submit" disabled={saving} className="press w-full py-4 rounded-full bg-accent text-white font-medium disabled:opacity-50">
           {saving ? 'Saving…' : editing ? 'Save changes' : 'Add lead'}
         </button>
       </form>
 
-      <style>{`.input { width:100%; border-radius: 0.75rem; border: 1px solid #E5E5EA; padding: 0.65rem 0.85rem; font-size: 0.9rem; background: #F5F5F7; }`}</style>
     </div>
   )
 }

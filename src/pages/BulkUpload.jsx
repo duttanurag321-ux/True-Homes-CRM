@@ -189,7 +189,7 @@ export default function BulkUpload() {
               placeholder="https://docs.google.com/spreadsheets/d/..."
               className="flex-1 rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
             />
-            <button onClick={handleSheetImport} className="press px-4 rounded-xl bg-ink text-white text-sm font-semibold">
+            <button onClick={handleSheetImport} className="press px-4 rounded-full bg-ink text-white text-sm font-semibold">
               Fetch
             </button>
           </div>
@@ -258,7 +258,7 @@ export default function BulkUpload() {
               <button
                 onClick={runPreview}
                 disabled={previewing}
-                className="press w-full py-3 rounded-xl bg-ink text-white font-semibold disabled:opacity-50 mt-2"
+                className="press w-full py-3 rounded-full bg-ink text-white font-semibold disabled:opacity-50 mt-2"
               >
                 {previewing ? 'Checking for duplicates…' : 'Preview import'}
               </button>
@@ -300,7 +300,7 @@ export default function BulkUpload() {
               <button
                 onClick={confirmImport}
                 disabled={importing || preview.toInsert.length === 0}
-                className="press flex-1 py-3 rounded-xl bg-accent text-white font-semibold text-sm disabled:opacity-50"
+                className="press flex-1 py-3 rounded-full bg-accent text-white font-semibold text-sm disabled:opacity-50"
               >
                 {importing ? 'Importing…' : `Import ${preview.toInsert.length} leads`}
               </button>

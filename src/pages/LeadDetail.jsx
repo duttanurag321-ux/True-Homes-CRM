@@ -119,7 +119,7 @@ export default function LeadDetail() {
 
       <div className="px-4 space-y-4">
         <div className="flex gap-2">
-          <a href={telLink(lead.phone)} className="press flex-1 py-3 rounded-xl bg-accent text-white text-sm font-semibold flex items-center justify-center gap-2">
+          <a href={telLink(lead.phone)} className="press flex-1 py-3 rounded-full bg-accent text-white text-sm font-semibold flex items-center justify-center gap-2">
             <IconCall size={16} /> Call
           </a>
           <a
@@ -221,7 +221,7 @@ export default function LeadDetail() {
           </div>
         )}
 
-        <button onClick={() => setSheetOpen(true)} className="press w-full py-3.5 rounded-xl bg-ink text-white font-semibold">
+        <button onClick={() => setSheetOpen(true)} className="press w-full py-3.5 rounded-full bg-ink text-white font-semibold">
           Log call & update stage
         </button>
 

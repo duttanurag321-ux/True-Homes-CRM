@@ -218,7 +218,7 @@ export default function LeadPool() {
       )}
 
       {toast && (
-        <div className="mx-4 mb-3 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-medium">{toast}</div>
+        <div className="mx-4 mb-3 px-3.5 py-2.5 rounded-full bg-ink text-white text-xs font-medium">{toast}</div>
       )}
 
       <div className="px-4 space-y-2.5 pb-10">
@@ -240,7 +240,7 @@ export default function LeadPool() {
           <button
             onClick={assignRoundRobin}
             disabled={assigning}
-            className="press w-full py-3.5 rounded-xl bg-accent text-white font-semibold text-sm disabled:opacity-50"
+            className="press w-full py-3.5 rounded-full bg-accent text-white font-semibold text-sm disabled:opacity-50"
           >
             {assigning ? 'Assigning…' : 'Round Robin — split evenly'}
           </button>

@@ -354,7 +354,7 @@ export default function Leads() {
             <button onClick={clearFilters} className="press flex-1 py-3 rounded-xl bg-base border border-line font-semibold text-sm">
               Clear
             </button>
-            <button onClick={applyFilters} className="press flex-1 py-3 rounded-xl bg-accent text-white font-semibold text-sm">
+            <button onClick={applyFilters} className="press flex-1 py-3 rounded-full bg-accent text-white font-semibold text-sm">
               Show results
             </button>
           </div>
