@@ -9,7 +9,7 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
 
   return (
     <div
-      className="bg-white rounded-2xl shadow-card border border-line/60 p-4 press cursor-pointer flex gap-3 fade-in"
+      className="bg-white rounded-[1.5rem] shadow-card border border-white/70 dark:border-white/10 p-4 press cursor-pointer flex gap-3 fade-in"
       onClick={() => (selectable ? onToggleSelect?.(lead.id) : navigate(`/leads/${lead.id}`))}
     >
       {selectable && (
@@ -49,7 +49,7 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
           <a
             href={telLink(lead.phone)}
             onClick={(e) => e.stopPropagation()}
-            className="press h-10 w-10 rounded-full bg-accent/10 text-accent flex items-center justify-center ring-1 ring-accent/15"
+            aria-label={`Call ${lead.name || ""}`} className="lg-press h-11 w-11 rounded-full bg-[rgb(var(--ink)/0.06)] text-ink flex items-center justify-center ring-1 ring-[rgb(var(--ink)/0.06)]"
           >
             <IconCall size={17} />
           </a>
@@ -58,7 +58,7 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
             target="_blank"
             rel="noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="press h-10 w-10 rounded-full bg-success/10 text-success flex items-center justify-center ring-1 ring-success/20"
+            aria-label={`WhatsApp ${lead.name || ""}`} className="lg-press h-11 w-11 rounded-full bg-success/12 text-success flex items-center justify-center ring-1 ring-success/20"
           >
             <IconWhatsapp size={16} />
           </a>
@@ -95,7 +95,7 @@ export default function LeadCard({ lead, onLogClick, showFollowUp = true, select
             e.stopPropagation()
             onLogClick(lead)
           }}
-          className="press mt-3 w-full py-2.5 rounded-xl bg-accent text-white text-sm font-semibold"
+          className="press mt-3 w-full py-2.5 rounded-full bg-accent text-white text-sm font-semibold"
         >
           Log call & follow-up
         </button>
