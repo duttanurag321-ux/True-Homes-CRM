@@ -38,8 +38,9 @@ export function PageLoader({ label = 'Loading…', compact = false }) {
 // Full-screen splash — used while auth/session is resolving.
 export function SplashLoader() {
   return (
-    <div className="h-screen w-screen flex flex-col items-center justify-center bg-base gap-3">
-      <Spinner size={30} className="text-accent" />
+    <div className="h-screen w-screen flex flex-col items-center justify-center gap-5">
+      <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="True Homes" className="h-20 w-20 rounded-full shadow-card" />
+      <Spinner size={26} className="text-muted" />
     </div>
   )
 }

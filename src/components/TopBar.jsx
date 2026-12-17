@@ -1,8 +1,38 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconBack } from './Icons.jsx'
 
+// Slides out of the way while you scroll down a list, and comes straight back
+// when you scroll up (or are at the top) — like Instagram's header.
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const el = document.getElementById('root')
+    if (!el) return undefined
+    let last = el.scrollTop
+    let ticking = false
+    function onScroll() {
+      if (ticking) return
+      ticking = true
+      requestAnimationFrame(() => {
+        ticking = false
+        const y = el.scrollTop
+        const dy = y - last
+        if (y <= 8) setHidden(false)
+        else if (dy > 6 && y > 70) setHidden(true)
+        else if (dy < -6) setHidden(false)
+        if (Math.abs(dy) > 6 || y <= 8) last = y
+      })
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [])
+  return hidden
+}
+
 export default function TopBar({ title, subtitle, back, right, fallback = '/' }) {
   const navigate = useNavigate()
+  const hidden = useHideOnScroll()
 
   function handleBack() {
     // navigate(-1) assumes there's a previous page in THIS session's
@@ -20,7 +50,10 @@ export default function TopBar({ title, subtitle, back, right, fallback = '/' })
   }
 
   return (
-    <div className="sticky top-0 z-30 px-5 pt-4 pb-3 safe-top">
+    <div
+      className="topbar-fade sticky top-0 z-30 px-5 pt-4 pb-6 safe-top transition-transform duration-300 ease-out"
+      style={{ transform: hidden ? 'translateY(-110%)' : 'none' }}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center min-w-0">
           {back && (
