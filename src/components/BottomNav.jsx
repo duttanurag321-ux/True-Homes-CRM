@@ -1,5 +1,6 @@
-import { NavLink } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { IconToday, IconWorkQueue, IconPipeline, IconLeads, IconReports, IconMore } from './Icons.jsx'
+import { LiquidGlassNavigation } from './glass/LiquidGlass.jsx'
 
 const tabs = [
   { to: '/', label: 'Home', icon: IconToday, end: true },
@@ -10,36 +11,53 @@ const tabs = [
   { to: '/settings', label: 'More', icon: IconMore }
 ]
 
-// Floating pill. The current tab is a dark pill with its name; the others are
-// plain icons (their names stay available to screen readers and tooltips).
+// Same matching rule NavLink used before: exact for Home, prefix for the rest.
+function isActive(tab, path) {
+  if (tab.end) return path === tab.to
+  return path === tab.to || path.startsWith(tab.to + '/')
+}
+
+// Floating Liquid Glass capsule. Content scrolls underneath and is refracted at the rim
+// (Chromium); the selected tab is a glass lens that springs and stretches between tabs.
 export default function BottomNav() {
+  const { pathname } = useLocation()
+  const active = tabs.find((t) => isActive(t, pathname))
+
+  function renderItem(t, { copy }) {
+    const on = active?.to === t.to
+    const inner = (
+      <>
+        <t.icon size={22} className="lg-nav-icon" />
+        {on && <span className="lg-nav-label">{t.label}</span>}
+      </>
+    )
+    if (copy) {
+      return (
+        <span key={t.to} className="lg-nav-item">
+          {inner}
+        </span>
+      )
+    }
+    return (
+      <Link
+        key={t.to}
+        to={t.to}
+        aria-label={t.label}
+        title={t.label}
+        aria-current={on ? 'page' : undefined}
+        data-active={on ? 'true' : 'false'}
+        className="lg-nav-item"
+      >
+        {inner}
+      </Link>
+    )
+  }
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none" aria-label="Main">
-      <div className="mx-auto max-w-md px-4" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
-        <div className="glass pointer-events-auto mx-auto w-fit max-w-full rounded-full border border-white/60 dark:border-white/10 shadow-card flex items-center gap-0.5 p-1.5">
-          {tabs.map((t) => (
-            <NavLink
-              key={t.to}
-              to={t.to}
-              end={t.end}
-              aria-label={t.label}
-              title={t.label}
-              className={({ isActive }) =>
-                `press h-12 rounded-full flex items-center justify-center gap-1.5 min-w-0 transition-all duration-200 ${
-                  isActive ? 'bg-ink text-white shadow-pop pl-3.5 pr-4' : 'text-muted w-11 flex-shrink-0'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <t.icon size={22} />
-                  {isActive && <span className="text-[0.8125rem] font-medium leading-none truncate">{t.label}</span>}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
+    <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none">
+      <div className="mx-auto max-w-md px-3 flex justify-center" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <LiquidGlassNavigation items={tabs} renderItem={renderItem} activeKey={active?.to || ''} />
       </div>
-    </nav>
+    </div>
   )
 }

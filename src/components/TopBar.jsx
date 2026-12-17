@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconBack } from './Icons.jsx'
+import { LiquidGlassIconButton } from './glass/LiquidGlass.jsx'
 
 // Slides out of the way while you scroll down a list, and comes straight back
 // when you scroll up (or are at the top) — like Instagram's header.
@@ -57,17 +58,13 @@ export default function TopBar({ title, subtitle, back, right, fallback = '/' })
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center min-w-0">
           {back && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="press mr-3 h-11 w-11 flex-shrink-0 rounded-full bg-white border border-white/70 dark:border-white/10 shadow-card flex items-center justify-center text-ink"
-            >
+            <LiquidGlassIconButton onClick={handleBack} label="Back" className="mr-3 flex-shrink-0">
               <IconBack size={20} />
-            </button>
+            </LiquidGlassIconButton>
           )}
           <div className="min-w-0">
-            <h1 className="text-[1.75rem] leading-tight font-normal tracking-tight truncate">{title}</h1>
-            {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+            <h1 className="text-[2rem] leading-[1.15] font-bold tracking-[-0.022em] truncate">{title}</h1>
+            {subtitle && <p className="text-[0.9375rem] text-muted mt-0.5">{subtitle}</p>}
           </div>
         </div>
         {right}
