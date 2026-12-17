@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LiquidGlassToast } from './glass/LiquidGlass.jsx'
 
 // Shows an in-app banner when a notification arrives while the CRM is open,
 // and handles "open this screen" messages from the service worker when a
@@ -26,20 +25,18 @@ export default function ForegroundToast() {
     return () => clearTimeout(t)
   }, [toast])
 
+  if (!toast) return null
   return (
-    <LiquidGlassToast
-      show={!!toast}
-      as="button"
+    <button
       onClick={() => {
-        navigate('/' + String(toast?.path || '').replace(/^\/+/, ''))
+        navigate('/' + String(toast.path || '').replace(/^\/+/, ''))
         setToast(null)
       }}
-      className="lg-strong block w-full text-left px-4 py-3"
+      className="fixed top-3 left-3 right-3 z-[60] mx-auto max-w-md text-left bg-white border border-line shadow-lg rounded-2xl px-4 py-3 fade-in"
+      style={{ marginTop: 'env(safe-area-inset-top)' }}
     >
-      <span className="relative block">
-        <span className="block text-sm font-semibold">{toast?.title}</span>
-        {toast?.body && <span className="block text-xs text-muted mt-0.5">{toast.body}</span>}
-      </span>
-    </LiquidGlassToast>
+      <p className="text-sm font-semibold">{toast.title}</p>
+      {toast.body && <p className="text-xs text-muted mt-0.5">{toast.body}</p>}
+    </button>
   )
 }

@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { LiquidGlassSwitch } from './glass/LiquidGlass.jsx'
 import {
   api, notificationsConfigured, browserSupport, permissionState, enableOnThisDevice, disableOnThisDevice, thisDeviceRegistered
 } from '../lib/notifications.js'
 
-// Kept as the same export so every caller keeps working; now a Liquid Glass switch.
-export function Toggle({ on, onChange, disabled, label }) {
-  return <LiquidGlassSwitch checked={!!on} onChange={onChange} disabled={disabled} label={label} />
+export function Toggle({ on, onChange, disabled }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className={`press relative h-6 w-11 rounded-full transition-colors flex-shrink-0 disabled:opacity-50 ${on ? 'bg-success' : 'bg-line'}`}
+    >
+      <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : 'translate-x-0'}`} />
+    </button>
+  )
 }
 
 const CATS = [
@@ -101,7 +110,7 @@ export default function NotificationSettings() {
         {enabledForMe ? (
           <button onClick={disable} disabled={busy} className="press px-3 py-2 rounded-xl border border-line text-sm font-semibold disabled:opacity-50">Turn off</button>
         ) : (
-          <button onClick={enable} disabled={busy || perm === 'denied'} className="press px-3 py-2 rounded-full bg-accent text-white text-sm font-semibold disabled:opacity-50">Enable</button>
+          <button onClick={enable} disabled={busy || perm === 'denied'} className="press px-3 py-2 rounded-xl bg-accent text-white text-sm font-semibold disabled:opacity-50">Enable</button>
         )}
       </div>
 
@@ -123,7 +132,7 @@ export default function NotificationSettings() {
 
       {data && enabledForMe && (
         <>
-          <button onClick={test} disabled={busy} className="press mt-3 w-full py-2.5 rounded-full bg-accent/10 text-accent text-sm font-semibold disabled:opacity-50">Send a test notification</button>
+          <button onClick={test} disabled={busy} className="press mt-3 w-full py-2.5 rounded-xl bg-accent/10 text-accent text-sm font-semibold disabled:opacity-50">Send a test notification</button>
 
           <div className="mt-4 divide-y divide-line">
             {CATS.map(([key, label, hint]) => (
@@ -132,7 +141,7 @@ export default function NotificationSettings() {
                   <p className="text-sm font-medium">{label}</p>
                   <p className="text-[11px] text-muted">{data.categories[key] ? hint : 'Switched off by your admin'}</p>
                 </div>
-                <Toggle label={label} on={prefs[key]} onChange={(v) => savePref({ [key]: v })} disabled={busy || !data.categories[key]} />
+                <Toggle on={prefs[key]} onChange={(v) => savePref({ [key]: v })} disabled={busy || !data.categories[key]} />
               </div>
             ))}
           </div>

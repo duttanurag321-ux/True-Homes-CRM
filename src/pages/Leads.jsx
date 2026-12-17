@@ -10,7 +10,6 @@ import { usePersistedState } from '../lib/usePersistedState.js'
 import { IconPlus, IconUpload, IconSearch, IconFilter, IconInbox } from '../components/Icons.jsx'
 import { STAGES, CALL_OUTCOMES, LEAD_SOURCES, LEAD_LIST_COLUMNS } from '../lib/constants.js'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
-import { LiquidGlassButton, LiquidGlassIconButton, LiquidGlassFloatingActionButton, LiquidGlassSearch } from '../components/glass/LiquidGlass.jsx'
 
 const EMPTY_FILTERS = { stage: '', outcome: '', source: '', agent: '', project: '' }
 
@@ -184,41 +183,53 @@ export default function Leads() {
         right={
           <div className="flex gap-2">
             {isAdmin && (
-              <LiquidGlassButton onClick={toggleSelectMode} aria-pressed={selectMode}>
-                <span className="relative">{selectMode ? 'Cancel' : 'Select'}</span>
-              </LiquidGlassButton>
+              <button
+                onClick={toggleSelectMode}
+                className={`press h-10 px-3.5 rounded-full border flex items-center justify-center text-xs font-semibold ${
+                  selectMode ? 'bg-ink text-white border-ink' : 'bg-white border-line text-ink shadow-card'
+                }`}
+              >
+                {selectMode ? 'Cancel' : 'Select'}
+              </button>
             )}
             {isAdmin && (
-              <LiquidGlassIconButton to="/leads/pool" label="Lead Pool">
+              <Link to="/leads/pool" className="press h-10 w-10 rounded-full bg-white border border-line flex items-center justify-center text-ink shadow-card">
                 <IconInbox size={18} />
-              </LiquidGlassIconButton>
+              </Link>
             )}
-            <LiquidGlassIconButton to="/leads/upload" label="Bulk upload">
+            <Link to="/leads/upload" className="press h-10 w-10 rounded-full bg-white border border-line flex items-center justify-center text-ink shadow-card">
               <IconUpload size={18} />
-            </LiquidGlassIconButton>
-            <LiquidGlassFloatingActionButton to="/leads/new" label="Add lead">
+            </Link>
+            <Link to="/leads/new" className="press h-10 w-10 rounded-full bg-accent flex items-center justify-center text-white shadow-pop">
               <IconPlus size={20} />
-            </LiquidGlassFloatingActionButton>
+            </Link>
           </div>
         }
       />
 
       <div className="px-4 mt-2 mb-3 flex items-center gap-2">
-        <LiquidGlassSearch value={query} onChange={setQuery} placeholder="Search name, phone, location" label="Search leads" className="flex-1" />
-        <LiquidGlassIconButton
+        <div className="flex-1 flex items-center gap-2 bg-white rounded-xl border border-line px-3 py-2.5">
+          <IconSearch size={17} className="text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, phone, location"
+            className="flex-1 text-sm outline-none bg-transparent"
+          />
+        </div>
+        <button
           onClick={openFilters}
-          label={activeFilterCount > 0 ? `Filters (${activeFilterCount} on)` : 'Filters'}
-          className={activeFilterCount > 0 ? 'lg-fab' : ''}
+          className={`press relative h-10 w-10 flex-shrink-0 rounded-xl border flex items-center justify-center ${
+            activeFilterCount > 0 ? 'bg-ink text-white border-ink' : 'bg-white border-line text-ink'
+          }`}
         >
-          <span className="relative z-[1] flex">
-            <IconFilter size={18} />
-          </span>
+          <IconFilter size={18} />
           {activeFilterCount > 0 && (
-            <span className="absolute -top-1 -right-1 z-[3] h-5 min-w-[1.25rem] px-1 rounded-full bg-[rgb(var(--periwinkle))] text-white text-[10px] font-bold flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
-        </LiquidGlassIconButton>
+        </button>
       </div>
 
       {activeFilterCount > 0 && (
