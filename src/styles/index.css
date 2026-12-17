@@ -2,6 +2,154 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/* Design tokens (RGB channels so Tailwind opacity modifiers work).    */
+/* Light = pastel glass. Dark = deep indigo glass. html.dark switches. */
+/* ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --base: 238 241 249;
+  --surface: 255 255 255;
+  --surface-a: 0.74;
+  --surface-solid: 251 252 255;
+  --ink: 31 35 46;
+  --muted: 121 128 148;
+  --line: 224 228 241;
+  --solid: 22 22 26;
+  --accent-text: 22 22 26;
+  --success: 46 178 104;
+  --danger: 240 68 56;
+  --warning: 245 146 20;
+  --peach: 247 178 142;
+  --periwinkle: 128 142 232;
+  --field: 243 245 252;
+  --sk: 226 230 242;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 32px rgba(112, 124, 170, 0.13);
+  --shadow-pop: 0 10px 24px rgba(20, 20, 26, 0.25);
+  --bg-image: radial-gradient(60% 38% at 92% 6%, rgba(255, 201, 170, 0.6), transparent 72%),
+    radial-gradient(60% 40% at 100% 64%, rgba(166, 182, 246, 0.55), transparent 72%),
+    radial-gradient(70% 45% at 0% 0%, rgba(255, 255, 255, 0.95), transparent 70%),
+    linear-gradient(180deg, #e7edf9 0%, #eeeef7 52%, #e8ecf8 100%);
+}
+html.dark {
+  color-scheme: dark;
+  --base: 13 15 23;
+  --surface: 33 37 52;
+  --surface-a: 0.72;
+  --surface-solid: 24 27 39;
+  --ink: 238 240 247;
+  --muted: 151 158 180;
+  --line: 52 57 78;
+  --solid: 99 112 236;
+  --accent-text: 178 188 255;
+  --success: 72 205 126;
+  --danger: 255 105 97;
+  --warning: 255 178 64;
+  --peach: 255 160 120;
+  --periwinkle: 130 144 240;
+  --field: 26 29 42;
+  --sk: 44 49 68;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-pop: 0 10px 24px rgba(0, 0, 0, 0.45);
+  --bg-image: radial-gradient(60% 38% at 92% 6%, rgba(255, 140, 100, 0.17), transparent 72%),
+    radial-gradient(60% 40% at 100% 64%, rgba(96, 110, 230, 0.26), transparent 72%),
+    linear-gradient(180deg, #0d1018 0%, #111420 55%, #0e111b 100%);
+}
+
+html {
+  /* The "Text size" setting changes this one number; everything is in rem. */
+  font-size: var(--app-font-size, 100%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background-color: rgb(var(--base));
+  background-image: var(--bg-image);
+  background-repeat: no-repeat;
+  color: rgb(var(--ink));
+  font-family: 'Outfit Variable', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+  letter-spacing: -0.005em;
+}
+
+/* No 300ms delay and no double-tap-to-zoom on buttons and links. */
+a, button, input, select, textarea, label, [role='button'], .press {
+  touch-action: manipulation;
+}
+button:disabled, [aria-busy='true'] {
+  cursor: not-allowed;
+}
+
+/* Form fields follow the theme; 16px minimum stops iOS zooming on focus. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  font-family: inherit;
+  font-size: max(1rem, 16px) !important;
+  color: rgb(var(--ink));
+  background-color: rgb(var(--field));
+  border-color: rgb(var(--line));
+}
+input::placeholder,
+textarea::placeholder {
+  color: rgb(var(--muted) / 0.7);
+}
+.input {
+  width: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(var(--line));
+  padding: 0.8rem 1rem;
+  background-color: rgb(var(--field));
+}
+.input:focus {
+  outline: 2px solid rgb(var(--periwinkle) / 0.6);
+  outline-offset: 1px;
+}
+:focus-visible {
+  outline: 2px solid rgb(var(--periwinkle));
+  outline-offset: 2px;
+}
+
+/* Peach highlight tile (the "Total Sales" tile in the design) */
+.tile-peach {
+  background-image: linear-gradient(165deg, rgba(250, 190, 156, 0.85) 0%, rgba(253, 226, 210, 0.6) 55%, rgba(255, 255, 255, 0.35) 100%);
+}
+html.dark .tile-peach {
+  background-image: linear-gradient(165deg, rgba(255, 150, 110, 0.35) 0%, rgba(255, 150, 110, 0.12) 60%, rgba(33, 37, 52, 0.2) 100%);
+}
+.tile-glass {
+  background-color: rgb(var(--surface) / 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+html.dark .tile-glass {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+.glass {
+  background-color: rgb(var(--surface) / 0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+
+/* Offline banner slide-in */
+@keyframes slide-down {
+  from { transform: translateY(-120%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.slide-down { animation: slide-down 0.25s ease both; }
+
+/* Sizes written in px in the pages become rem, so "Large text" and the
+   phone's own text-size setting scale them too. */
+.text-\[9px\] { font-size: 0.5625rem; }
+.text-\[10px\] { font-size: 0.625rem; }
+.text-\[11px\] { font-size: 0.6875rem; }
+.text-\[13px\] { font-size: 0.8125rem; }
+.text-\[15px\] { font-size: 0.9375rem; }
+.text-\[16px\] { font-size: 1rem; }
+.text-\[17px\] { font-size: 1.0625rem; }
+.text-\[20px\] { font-size: 1.25rem; }
+.text-\[26px\] { font-size: 1.625rem; }
+.text-\[28px\] { font-size: 1.75rem; }
+
 html, body, #root {
   height: 100%;
 }
@@ -105,7 +253,7 @@ body {
 .sk {
   position: relative;
   overflow: hidden;
-  background: #ECE8DD;
+  background: rgb(var(--sk));
   border-radius: 9999px;
 }
 .sk-box {
@@ -118,6 +266,10 @@ body {
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+html.dark .sk::after,
+html.dark .skeleton-shimmer::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
 }
 
 /* Soft fade for cards/rows appearing after load */
