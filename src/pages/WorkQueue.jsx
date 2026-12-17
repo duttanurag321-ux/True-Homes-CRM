@@ -12,6 +12,7 @@ import { IconFire } from '../components/Icons.jsx'
 import { todayStr, localDayBoundsUTC } from '../lib/helpers.js'
 import { LEAD_LIST_COLUMNS } from '../lib/constants.js'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
+import { LiquidGlassSegmentedControl } from '../components/glass/LiquidGlass.jsx'
 
 export default function WorkQueue() {
   const { user, profile } = useAuth()
@@ -153,18 +154,17 @@ export default function WorkQueue() {
         </div>
       </div>
 
-      <div className="px-4 mt-4 flex bg-base rounded-full border border-line p-1">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => setTab(t.key)}
-            className={`press flex-1 py-2 rounded-full text-sm font-semibold transition-colors ${
-              tab === t.key ? 'bg-white shadow-card text-ink' : 'text-muted'
-            } ${t.key === 'overdue' && t.count > 0 && tab !== t.key ? 'text-danger' : ''}`}
-          >
-            {t.label} {t.count > 0 && `(${t.count})`}
-          </button>
-        ))}
+      <div className="px-4 mt-4">
+        <LiquidGlassSegmentedControl
+          label="Work queue"
+          value={tab}
+          onChange={setTab}
+          options={TABS.map((t) => ({
+            value: t.key,
+            label: `${t.label}${t.count > 0 ? ` (${t.count})` : ''}`,
+            className: t.key === 'overdue' && t.count > 0 ? 'text-danger' : ''
+          }))}
+        />
       </div>
 
       {tab === 'overdue' && (

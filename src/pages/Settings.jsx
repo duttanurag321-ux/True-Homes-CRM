@@ -6,6 +6,7 @@ import TopBar from '../components/TopBar.jsx'
 import { IconFire, IconInbox, IconLeads, IconReports } from '../components/Icons.jsx'
 import { exportLeadsToExcel } from '../lib/exportData.js'
 import AppearanceSettings from '../components/AppearanceSettings.jsx'
+import { LiquidGlassSwitch } from '../components/glass/LiquidGlass.jsx'
 import NotificationSettings from '../components/NotificationSettings.jsx'
 import NotificationAdmin from '../components/NotificationAdmin.jsx'
 import { notificationsConfigured } from '../lib/notifications.js'
@@ -225,19 +226,12 @@ export default function Settings() {
                     on below are included, and the system remembers who got the last one.
                   </p>
                 </div>
-                <button
-                  onClick={toggleAutoAssign}
+                <LiquidGlassSwitch
+                  label="Automatic Round Robin"
+                  checked={!!autoAssign}
                   disabled={autoAssign === null}
-                  className={`press relative h-6 w-11 rounded-full transition-colors flex-shrink-0 disabled:opacity-50 ${
-                    autoAssign ? 'bg-success' : 'bg-line'
-                  }`}
-                >
-                  <span
-                    className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                      autoAssign ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+                  onChange={() => toggleAutoAssign()}
+                />
               </div>
             </div>
 
@@ -312,18 +306,11 @@ export default function Settings() {
                 {agents?.map((a) => (
                   <div key={a.id} className="flex items-center justify-between py-3">
                     <span className="text-sm font-medium truncate">{a.full_name || a.email}</span>
-                    <button
-                      onClick={() => toggleReceiving(a)}
-                      className={`press relative h-6 w-11 rounded-full transition-colors flex-shrink-0 ${
-                        a.receiving_leads ? 'bg-success' : 'bg-line'
-                      }`}
-                    >
-                      <span
-                        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                          a.receiving_leads ? 'translate-x-5' : 'translate-x-0'
-                        }`}
-                      />
-                    </button>
+                    <LiquidGlassSwitch
+                      label={`Receiving leads: ${a.full_name || a.email}`}
+                      checked={!!a.receiving_leads}
+                      onChange={() => toggleReceiving(a)}
+                    />
                   </div>
                 ))}
               </div>
