@@ -20,6 +20,7 @@ import Settings from './pages/Settings.jsx'
 import TeamPerformance from './pages/TeamPerformance.jsx'
 import ActivityLog from './pages/ActivityLog.jsx'
 import ForegroundToast from './components/ForegroundToast.jsx'
+import OfflineBanner from './components/OfflineBanner.jsx'
 import { syncDeviceOnStart } from './lib/notifications.js'
 import { useEffect } from 'react'
 
@@ -45,7 +46,7 @@ export default function App() {
   }, [user?.id])
 
   return (
-    <div className="min-h-screen bg-base">
+    <div className="min-h-screen">
       <ScrollRestoration />
       {user && <ForegroundToast />}
       <Routes>
@@ -75,6 +76,7 @@ export default function App() {
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>
                 </div>
+                <OfflineBanner />
                 <BottomNav />
               </RefreshProvider>
             </Protected>
