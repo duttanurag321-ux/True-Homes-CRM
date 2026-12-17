@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import { supabase, clearOfflineCache } from './supabase'
 import { releaseDeviceOnLogout } from './notifications.js'
+import { clearAllDrafts } from './useDraft.js'
 
 const AuthContext = createContext(null)
 
@@ -49,6 +50,8 @@ export function AuthProvider({ children }) {
     loading: session === undefined,
     signOut: async () => {
       await releaseDeviceOnLogout() // best effort, never blocks logout for long
+      clearAllDrafts()
+      clearOfflineCache() // saved read-only screens belong to this person only
       return supabase.auth.signOut()
     }
   }
