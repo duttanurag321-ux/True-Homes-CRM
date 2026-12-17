@@ -34,7 +34,8 @@ import {
 // `currentColor`, so existing text-color classes on parents keep working.
 function wrap(Icon, defaultSize) {
   return function WrappedIcon({ size, ...rest }) {
-    return <Icon size={size || defaultSize} weight="fill" color="currentColor" {...rest} />
+    // rem sizes so icons grow with "Large text"; light weight = thin outline look
+    return <Icon size={`${(size || defaultSize) / 16}rem`} weight="light" color="currentColor" {...rest} />
   }
 }
 

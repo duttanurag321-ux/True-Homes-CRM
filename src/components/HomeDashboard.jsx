@@ -5,7 +5,7 @@ import { useAuth } from '../lib/AuthContext.jsx'
 import RingProgress from './RingProgress.jsx'
 import { setPersisted } from '../lib/usePersistedState.js'
 import { HomeSkeleton } from './Loader.jsx'
-import { IconFire, IconInbox } from './Icons.jsx'
+import { IconFire, IconInbox, IconCall, IconPlus } from './Icons.jsx'
 import { todayStr, localDayBoundsUTC, localMonthBoundsUTC, formatTime } from '../lib/helpers.js'
 import { STAGES } from '../lib/constants.js'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
@@ -140,14 +140,14 @@ export default function HomeDashboard() {
   const remainingToday = Math.max(data.scheduledToday.length - data.todaySvDone, 0)
 
   return (
-    <div className="px-4 mt-2 space-y-3">
+    <div className="px-5 mt-1 space-y-4">
       {/* Hero: monthly Site Visit progress — the one number that matters most */}
-      <div className="bg-white rounded-2xl shadow-card border border-line/60 p-5 flex items-center gap-5">
-        <RingProgress done={data.monthlySvDone} total={data.svTarget} size={112} stroke={12} color="#30B0C7" />
+      <div className="bg-white rounded-[2rem] shadow-card border border-white/70 dark:border-white/10 p-6 flex items-center gap-5">
+        <RingProgress done={data.monthlySvDone} total={data.svTarget} size={112} stroke={12} />
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{data.monthLabel}</p>
-          <p className="font-semibold text-[17px] mt-0.5">Site Visits</p>
-          <p className="text-2xl font-bold tabular-nums mt-0.5">
+          <p className="font-medium text-[1.0625rem] mt-0.5">Site Visits</p>
+          <p className="text-4xl font-light tabular-nums mt-1">
             {data.monthlySvDone}
             <span className="text-sm text-muted font-medium"> / {data.svTarget}</span>
           </p>
@@ -158,15 +158,15 @@ export default function HomeDashboard() {
       </div>
 
       {/* Today's Site Visits */}
-      <div className="bg-white rounded-2xl shadow-card border border-line/60 p-4">
-        <p className="text-sm font-semibold mb-3">Today's Site Visits</p>
+      <div className="bg-white rounded-[2rem] shadow-card border border-white/70 dark:border-white/10 p-5">
+        <p className="text-[1rem] font-medium mb-3">Today's Site Visits</p>
         <div className="grid grid-cols-3 gap-2 text-center">
           <MiniStat value={data.scheduledToday.length} label="Scheduled" />
           <MiniStat value={data.todaySvDone} label="Completed" color="#34C759" />
           <MiniStat value={remainingToday} label="Remaining" />
         </div>
         {data.scheduledToday.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-line space-y-2">
+          <div className="mt-3 pt-3 border-t border-line/70 space-y-2">
             {data.scheduledToday.map((l) => (
               <Link key={l.id} to={`/leads/${l.id}`} className="press flex items-center justify-between text-sm">
                 <span className="font-medium truncate">{l.name}</span>
@@ -182,23 +182,23 @@ export default function HomeDashboard() {
       {/* Secondary metrics — smaller, supporting */}
       <div className="grid grid-cols-2 gap-3">
         <Link to="/work" onClick={() => setPersisted('workqueue:tab', 'new')} className="press">
-          <StatTile label="Leads to Call" value={data.uncalledCount} hint="Never contacted yet" />
+          <StatTile peach icon={<IconCall size={16} />} label="Leads to Call" value={data.uncalledCount} hint="Never contacted yet" />
         </Link>
-        <StatTile label="New Leads Today" value={data.newLeadsToday} />
+        <StatTile icon={<IconPlus size={16} />} label="New Leads Today" value={data.newLeadsToday} />
         <StatTile
           label="Hot Leads"
           value={data.hotCount}
-          icon={<IconFire size={13} className="text-warning" />}
+          icon={<IconFire size={16} className="text-warning" />}
           hint="Marked Interested"
         />
         {isAdmin && (
           <Link to="/leads/pool" className="press">
-            <StatTile label="Unassigned Leads" value={data.unassignedCount} icon={<IconInbox size={13} className="text-accent" />} />
+            <StatTile label="Unassigned Leads" value={data.unassignedCount} icon={<IconInbox size={16} />} />
           </Link>
         )}
         {(data.leadToSvRate !== null || data.svToBookingRate !== null) && (
-          <div className={`bg-white rounded-2xl border border-line/60 shadow-card p-3.5 ${isAdmin ? '' : 'col-span-2'}`}>
-            <p className="text-[10px] font-medium text-muted uppercase tracking-wide mb-1.5">Conversion (this month)</p>
+          <div className={`tile-glass rounded-3xl border border-white/70 dark:border-white/10 p-4 ${isAdmin ? '' : 'col-span-2'}`}>
+            <p className="text-sm text-muted mb-2">Conversion (this month)</p>
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted">Lead → SV</span>
               <span className="font-semibold">{data.leadToSvRate === null ? '—' : `${data.leadToSvRate}%`}</span>
@@ -216,24 +216,26 @@ export default function HomeDashboard() {
 
 function MiniStat({ value, label, color }) {
   return (
-    <div>
-      <p className="text-xl font-bold tabular-nums" style={color ? { color } : {}}>
+    <div className="tile-glass rounded-3xl py-3">
+      <p className="text-3xl font-light tabular-nums" style={color ? { color } : {}}>
         {value}
       </p>
-      <p className="text-[10px] text-muted font-medium mt-0.5">{label}</p>
+      <p className="text-xs text-muted mt-0.5">{label}</p>
     </div>
   )
 }
 
-function StatTile({ label, value, icon, hint }) {
+function StatTile({ label, value, icon, hint, peach }) {
   return (
-    <div className="bg-white rounded-2xl border border-line/60 shadow-card p-3.5">
-      <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted uppercase tracking-wide">
-        {icon}
-        {label}
+    <div className={`${peach ? 'tile-peach' : 'tile-glass'} rounded-3xl border border-white/70 dark:border-white/10 p-4 h-full`}>
+      <div className="flex items-center gap-2 text-sm text-ink/80">
+        {icon && (
+          <span className="h-9 w-9 flex-shrink-0 rounded-full bg-white/80 dark:bg-white/10 flex items-center justify-center">{icon}</span>
+        )}
+        <span className="leading-tight">{label}</span>
       </div>
-      <p className="text-xl font-bold tabular-nums mt-1">{value}</p>
-      {hint && <p className="text-[10px] text-muted mt-0.5">{hint}</p>}
+      <p className="text-4xl font-light tabular-nums mt-4">{value}</p>
+      {hint && <p className="text-xs text-muted mt-1">{hint}</p>}
     </div>
   )
 }

@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Sheet from './Sheet.jsx'
 import { CALL_OUTCOMES, STAGES, LEAD_PURPOSES } from '../lib/constants.js'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
 import { todayStr } from '../lib/helpers.js'
+import { readDraft, writeDraft, clearDraft } from '../lib/useDraft.js'
 
 const QUICK_NEXT_ACTIONS = [
   'Call again',
@@ -27,6 +28,9 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [locationSkipped, setLocationSkipped] = useState(false)
+  const lock = useRef(false) // stops a double tap saving the call twice
+  const [ready, setReady] = useState(null) // lead id the fields currently belong to
+  const [restoredDraft, setRestoredDraft] = useState(false)
 
   // The sheet component stays mounted and gets reused for whichever
   // lead was tapped — without this, the stage/outcome/etc from the
@@ -43,8 +47,35 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
       setPurpose(lead.purpose || '')
       setLocationSkipped(false)
       setError('')
+      // Bring back a half-filled call note (e.g. the phone rang or the signal dropped).
+      const d = readDraft('call:' + lead.id)
+      setRestoredDraft(!!d)
+      if (d) {
+        setOutcome(d.outcome ?? null)
+        setStage(d.stage || lead.status || 'new')
+        setNextAction(d.nextAction || '')
+        setFollowDate(d.followDate || todayStr())
+        setFollowTime(d.followTime || '')
+        setNotes(d.notes || '')
+        if (d.location) setLocation(d.location)
+        setPurpose(d.purpose ?? (lead.purpose || ''))
+      }
+      setReady(lead.id)
     }
+    if (!open) setReady(null)
   }, [open, lead?.id])
+
+  useEffect(() => {
+    if (!open || !lead || ready !== lead.id) return undefined
+    const t = setTimeout(() => {
+      if (outcome || nextAction.trim() || notes.trim()) {
+        writeDraft('call:' + lead.id, { outcome, stage, nextAction, followDate, followTime, notes, location, purpose })
+      } else {
+        clearDraft('call:' + lead.id)
+      }
+    }, 400)
+    return () => clearTimeout(t)
+  }, [open, ready, outcome, stage, nextAction, followDate, followTime, notes, location, purpose]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const isFinal = stage === 'won' || stage === 'lost'
   const needsLocation = !lead?.location_preference
@@ -69,6 +100,8 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
       setError('Every lead needs a next action and a follow-up date — that\'s the one rule.')
       return
     }
+    if (lock.current) return
+    lock.current = true
     setSaving(true)
     try {
       const { error: actErr } = await supabase.from('activities').insert({
@@ -100,11 +133,13 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
         .eq('id', lead.id)
       if (leadErr) throw leadErr
 
+      clearDraft('call:' + lead.id)
       onSaved?.()
       onClose()
     } catch (e) {
       setError(e.message)
     } finally {
+      lock.current = false
       setSaving(false)
     }
   }
@@ -112,6 +147,9 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
   return (
     <Sheet open={open} onClose={onClose} title={`Log call — ${lead.name}`}>
       <div className="space-y-5">
+        {restoredDraft && (
+          <p className="text-xs text-muted rounded-2xl bg-base px-3 py-2">We kept what you filled in earlier for this lead.</p>
+        )}
         <div>
           <p className="text-sm font-semibold mb-2">Call outcome</p>
           <div className="grid grid-cols-3 gap-2">
@@ -242,7 +280,7 @@ export default function FollowUpSheet({ lead, open, onClose, onSaved }) {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="press w-full py-3.5 rounded-xl bg-accent text-white font-semibold disabled:opacity-50"
+          className="press w-full py-4 rounded-full bg-accent text-white font-medium disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save & mark done'}
         </button>

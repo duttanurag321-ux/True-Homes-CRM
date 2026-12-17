@@ -10,30 +10,27 @@ const tabs = [
   { to: '/settings', label: 'More', icon: IconMore }
 ]
 
+// Floating pill. The current tab is a dark circle; the others are plain
+// icons. Every tab keeps its name for screen readers and long-press tooltips.
 export default function BottomNav() {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 safe-bottom">
-      <div className="mx-auto max-w-md">
-        <div className="mx-3 mb-3 rounded-2xl bg-white/90 backdrop-blur-xl shadow-card border border-line/60 flex justify-between px-2">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none" aria-label="Main">
+      <div className="mx-auto max-w-md px-4" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="glass pointer-events-auto mx-auto w-fit max-w-full rounded-full border border-white/60 dark:border-white/10 shadow-card flex items-center gap-1 p-1.5">
           {tabs.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}
               end={t.end}
+              aria-label={t.label}
+              title={t.label}
               className={({ isActive }) =>
-                `flex-1 flex flex-col items-center gap-0.5 py-2 press ${
-                  isActive ? 'text-accent' : 'text-muted'
+                `press h-12 w-12 rounded-full flex items-center justify-center transition-colors ${
+                  isActive ? 'bg-ink text-white shadow-pop' : 'text-muted'
                 }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  <span className={`px-4 py-1 rounded-full transition-colors ${isActive ? 'bg-accent/10' : ''}`}>
-                    <t.icon size={19} />
-                  </span>
-                  <span className={`text-[10px] tracking-tight ${isActive ? 'font-semibold' : 'font-medium'}`}>{t.label}</span>
-                </>
-              )}
+              <t.icon size={22} />
             </NavLink>
           ))}
         </div>

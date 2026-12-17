@@ -20,17 +20,21 @@ export default function TopBar({ title, subtitle, back, right, fallback = '/' })
   }
 
   return (
-    <div className="sticky top-0 z-30 bg-base/80 backdrop-blur-xl px-4 pt-4 pb-2 safe-top">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1 min-w-0">
+    <div className="sticky top-0 z-30 px-5 pt-4 pb-3 safe-top">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center min-w-0">
           {back && (
-            <button onClick={handleBack} className="press -ml-2 p-1.5 text-accent">
-              <IconBack />
+            <button
+              onClick={handleBack}
+              aria-label="Back"
+              className="press mr-3 h-11 w-11 flex-shrink-0 rounded-full bg-white border border-white/70 dark:border-white/10 shadow-card flex items-center justify-center text-ink"
+            >
+              <IconBack size={20} />
             </button>
           )}
           <div className="min-w-0">
-            <h1 className="text-[26px] font-bold tracking-tight truncate">{title}</h1>
-            {subtitle && <p className="text-sm text-muted -mt-0.5">{subtitle}</p>}
+            <h1 className="text-[1.75rem] leading-tight font-normal tracking-tight truncate">{title}</h1>
+            {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
           </div>
         </div>
         {right}
