@@ -26,7 +26,10 @@
   --sk: 226 230 242;
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 32px rgba(112, 124, 170, 0.13);
   --shadow-pop: 0 10px 24px rgba(20, 20, 26, 0.25);
-  --bg-image: radial-gradient(60% 38% at 92% 6%, rgba(255, 201, 170, 0.6), transparent 72%),
+  /* top/bottom edges fade to exactly --base, the colour Safari paints
+     behind its status bar and toolbar, so no grey bands show there */
+  --bg-image: linear-gradient(180deg, rgb(var(--base)) 0px, rgb(var(--base) / 0) 72px, rgb(var(--base) / 0) calc(100% - 72px), rgb(var(--base)) 100%),
+    radial-gradient(60% 38% at 92% 6%, rgba(255, 201, 170, 0.6), transparent 72%),
     radial-gradient(60% 40% at 100% 64%, rgba(166, 182, 246, 0.55), transparent 72%),
     radial-gradient(70% 45% at 0% 0%, rgba(255, 255, 255, 0.95), transparent 70%),
     linear-gradient(180deg, #e7edf9 0%, #eeeef7 52%, #e8ecf8 100%);
@@ -51,12 +54,16 @@ html.dark {
   --sk: 44 49 68;
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
   --shadow-pop: 0 10px 24px rgba(0, 0, 0, 0.45);
-  --bg-image: radial-gradient(60% 38% at 92% 6%, rgba(255, 140, 100, 0.17), transparent 72%),
+  /* top/bottom edges fade to exactly --base, the colour Safari paints
+     behind its status bar and toolbar, so no grey bands show there */
+  --bg-image: linear-gradient(180deg, rgb(var(--base)) 0px, rgb(var(--base) / 0) 72px, rgb(var(--base) / 0) calc(100% - 72px), rgb(var(--base)) 100%),
+    radial-gradient(60% 38% at 92% 6%, rgba(255, 140, 100, 0.17), transparent 72%),
     radial-gradient(60% 40% at 100% 64%, rgba(96, 110, 230, 0.26), transparent 72%),
     linear-gradient(180deg, #0d1018 0%, #111420 55%, #0e111b 100%);
 }
 
 html {
+  background-color: rgb(var(--base));
   /* The "Text size" setting changes this one number; everything is in rem. */
   font-size: var(--app-font-size, 100%);
   -webkit-text-size-adjust: 100%;
