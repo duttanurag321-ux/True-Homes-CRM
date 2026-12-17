@@ -26,7 +26,7 @@ export default function RingProgress({ done, total, size = 120, stroke = 12, col
           <span className="text-2xl">🎉</span>
         ) : (
           <>
-            <span className="text-3xl font-light tabular-nums">{done}</span>
+            <span className="text-3xl font-semibold font-rounded tracking-tight tabular-nums">{done}</span>
             <span className="text-xs text-muted -mt-0.5">of {total}</span>
           </>
         )}
