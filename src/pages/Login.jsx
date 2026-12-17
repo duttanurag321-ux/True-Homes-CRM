@@ -42,7 +42,7 @@ export default function Login() {
     <div className="min-h-screen flex flex-col justify-center px-6">
       <div className="max-w-sm mx-auto w-full">
         <div className="text-center mb-10">
-          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="True Homes" className="h-20 w-20 rounded-[1.75rem] mx-auto mb-4 shadow-card" />
+          <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="True Homes" className="h-24 w-24 rounded-full mx-auto mb-4 shadow-card" />
           <h1 className="text-[1.75rem] font-medium tracking-tight">True Homes</h1>
           <p className="text-muted text-sm mt-1">Your dream home comes true.</p>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react'
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
@@ -35,6 +35,11 @@ export default function Leads() {
   const [filterOpen, setFilterOpen] = useState(false)
   const [selectMode, setSelectMode] = useState(false)
   const [selected, setSelected] = useState(new Set())
+  // Only the first screenful of cards is drawn; more appear as you scroll.
+  // Drawing hundreds of cards at once is what made this tab slow to open.
+  const PAGE = 25
+  const [limit, setLimit] = useState(PAGE)
+  const sentinel = useRef(null)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -104,6 +109,23 @@ export default function Leads() {
     }
     return list
   }, [leads, query, filters])
+
+  useEffect(() => {
+    setLimit(PAGE)
+  }, [query, filters, selectMode])
+
+  useEffect(() => {
+    const node = sentinel.current
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setLimit((n) => n + PAGE)
+      },
+      { root: document.getElementById('root'), rootMargin: '600px 0px' }
+    )
+    io.observe(node)
+    return () => io.disconnect()
+  }, [filtered.length, limit])
 
   function openFilters() {
     setDraftFilters(filters)
@@ -260,7 +282,7 @@ export default function Leads() {
             </p>
           </div>
         )}
-        {filtered.map((lead) => (
+        {filtered.slice(0, limit).map((lead) => (
           <LeadCard
             key={lead.id}
             lead={lead}
@@ -269,6 +291,7 @@ export default function Leads() {
             onToggleSelect={toggleOne}
           />
         ))}
+        {filtered.length > limit && <div ref={sentinel} className="h-10" aria-hidden="true" />}
         {!loading && leads.length > 0 && !filters.stage && (
           <p className="text-center text-[11px] text-muted pt-2 pb-4">Won and Lost leads are kept out of this list — filter by stage to see them.</p>
         )}

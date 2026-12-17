@@ -9,6 +9,7 @@ export default function Home() {
       <TopBar
         title="Home"
         subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+        right={<img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="True Homes" className="h-11 w-11 rounded-full shadow-card flex-shrink-0" />}
       />
 
       <HomeDashboard />
