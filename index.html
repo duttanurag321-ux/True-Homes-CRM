@@ -5,30 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#EEF1F9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-title" content="True Homes" />
   <link rel="icon" type="image/png" href="/True-Homes-CRM/favicon-32.png" />
   <link rel="apple-touch-icon" href="/True-Homes-CRM/apple-touch-icon.png" />
   <link rel="manifest" href="/True-Homes-CRM/manifest.webmanifest" />
   <title>True Homes</title>
-  <script>
-    // iPhone home-screen app: fill the whole screen (see html.ios-pwa in index.css)
-    ;(function () {
-      if (window.navigator.standalone !== true) return
-      var d = document.documentElement
-      d.classList.add('ios-pwa')
-      function set() {
-        var long = Math.max(screen.width, screen.height)
-        var short = Math.min(screen.width, screen.height)
-        var portrait = window.innerHeight >= window.innerWidth
-        d.style.setProperty('--app-h', Math.max(window.innerHeight, portrait ? long : short) + 'px')
-      }
-      set()
-      window.addEventListener('resize', set)
-      window.addEventListener('orientationchange', function () { setTimeout(set, 300) })
-    })()
-  </script>
   <script>
     // Apply saved theme + text size before first paint, so there is no flash of the wrong colours.
     ;(function () {
