@@ -130,6 +130,24 @@ html.dark .tile-glass {
   backdrop-filter: blur(22px) saturate(1.4);
 }
 
+/* Header: a soft fade from the page colour, so content scrolling under it
+   dissolves instead of colliding with the title. */
+.topbar-fade {
+  background: linear-gradient(to bottom, rgb(var(--base) / 0.8) 0%, rgb(var(--base) / 0.7) 55%, rgb(var(--base) / 0) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+
+html.ptr .topbar-fade {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* Offline banner slide-in */
 @keyframes slide-down {
   from { transform: translateY(-120%); opacity: 0; }
@@ -286,3 +304,9 @@ html.dark .skeleton-shimmer::after {
     transform: none;
   }
 }
+
+/* Pull-to-refresh spinner */
+@keyframes ptr-spin {
+  to { transform: rotate(360deg); }
+}
+.ptr-spin { animation: ptr-spin 0.8s linear infinite; }
