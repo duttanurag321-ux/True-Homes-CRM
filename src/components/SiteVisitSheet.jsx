@@ -5,7 +5,7 @@ import { readDraft, writeDraft, clearDraft } from '../lib/useDraft.js'
 import { decideVisit, buildVisitSave, suggestVisitFollowup, hasActiveVisit, sheetStatus, projectLead, fromParts, VISIT_FEEDBACK } from '../lib/lifecycle.js'
 import { saveLeadEvent, newSaveId } from '../lib/leadEvents.js'
 import { todayStr } from '../lib/helpers.js'
-import { Chip, Section, VisitPicker, FollowUpPicker, StagePreview, formatVisit } from './LifecycleBits.jsx'
+import { Chip, Chips, Section, VisitPicker, FollowUpPicker, StagePreview, AREA, formatVisit } from './LifecycleBits.jsx'
 
 // "Update Site Visit" — used straight from the lead, with or without a phone
 // call. Nothing here logs a fake call: it saves a 'visit' activity.
@@ -139,22 +139,31 @@ export default function SiteVisitSheet({ lead, open, onClose, onSaved }) {
     : decision?.saveLabel || 'Save'
 
   return (
-    <Sheet open={open} onClose={onClose} title={`Site visit — ${lead.name}`}>
+    <Sheet open={open} onClose={onClose} title={`Site visit — ${lead.name}`} footer={
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={saving || !kind}
+        className={`press w-full h-14 rounded-full text-white text-[1rem] font-semibold disabled:opacity-50 ${kind === 'cancel' ? 'bg-danger' : 'bg-accent'}`}
+      >
+        {saving ? 'Saving…' : label}
+      </button>
+    }>
       <div className="space-y-5">
         <div className="rounded-2xl bg-base border border-line px-3.5 py-3">
           <p className="text-xs text-muted font-medium">Current visit</p>
-          <p className="text-[15px] font-semibold mt-0.5">{booked ? formatVisit(lead) : 'No visit booked'}</p>
-          {lead.site_visit_at && <p className="text-[11px] text-muted mt-0.5">Has visited before.</p>}
+          <p className="text-[1rem] font-semibold mt-0.5">{booked ? formatVisit(lead) : 'No visit booked'}</p>
+          {lead.site_visit_at && <p className="text-xs text-muted mt-0.5">Has visited before.</p>}
         </div>
 
         <Section title="What happened?">
-          <div className="flex flex-wrap gap-1.5">
+          <Chips>
             {options.map(([k, l]) => (
               <Chip key={k} active={kind === k} onClick={() => choose(k)}>
                 {l}
               </Chip>
             ))}
-          </div>
+          </Chips>
         </Section>
 
         {decision && (
@@ -177,15 +186,15 @@ export default function SiteVisitSheet({ lead, open, onClose, onSaved }) {
           <>
             <VisitPicker allowPast date={visit.date} time="" onChange={(date) => setVisit({ date, time: '' })} title="Day of the visit" />
             <Section title="How did it go?">
-              <div className="flex flex-wrap gap-1.5">
+              <Chips>
                 {VISIT_FEEDBACK.map((f) => (
                   <Chip key={f.key} active={feedback === f.key} onClick={() => setFeedback(feedback === f.key ? '' : f.key)}>
                     {f.label}
                   </Chip>
                 ))}
-              </div>
+              </Chips>
               {feedback === 'disliked' && (
-                <p className="text-[11px] text-muted mt-1">Note their objection below. If they are not interested at all, log a call with NI.</p>
+                <p className="text-xs text-muted mt-1.5">Note their objection below. If they are not interested at all, log a call with NI.</p>
               )}
             </Section>
           </>
@@ -201,7 +210,7 @@ export default function SiteVisitSheet({ lead, open, onClose, onSaved }) {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
-              className="w-full rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
+              className={AREA}
               placeholder={feedback === 'disliked' ? 'What didn\u2019t they like?' : 'Anything worth remembering'}
             />
           </Section>
@@ -213,16 +222,6 @@ export default function SiteVisitSheet({ lead, open, onClose, onSaved }) {
           </p>
         )}
 
-        <div className="sticky bottom-0 -mx-5 px-5 pt-2 pb-1 bg-sheet">
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || !kind}
-            className={`press w-full py-4 rounded-full text-white font-medium disabled:opacity-50 ${kind === 'cancel' ? 'bg-danger' : 'bg-accent'}`}
-          >
-            {saving ? 'Saving…' : label}
-          </button>
-        </div>
       </div>
     </Sheet>
   )

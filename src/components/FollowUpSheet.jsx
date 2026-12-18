@@ -19,7 +19,7 @@ import {
 import { saveLeadEvent, newSaveId } from '../lib/leadEvents.js'
 import { todayStr, formatDateHuman } from '../lib/helpers.js'
 import { IconCaretDown } from './Icons.jsx'
-import { Chip, Section, VisitPicker, FollowUpPicker, StagePreview, formatVisit } from './LifecycleBits.jsx'
+import { Chip, Chips, Section, VisitPicker, FollowUpPicker, StagePreview, Notice, FIELD, AREA, formatVisit } from './LifecycleBits.jsx'
 
 const QUICK_NEXT_ACTIONS = [
   'Call again',
@@ -235,20 +235,34 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
   const label = !outcome || decision?.blocked ? 'Save' : decision.saveLabel
 
   return (
-    <Sheet open={open} onClose={onClose} title={`Log call — ${lead.name}`}>
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={`Log call — ${lead.name}`}
+      footer={
+      <button
+        type="button"
+        onClick={handleSave}
+        disabled={saving || !outcome}
+        className={`press w-full h-14 rounded-full text-white text-[1rem] font-semibold disabled:opacity-50 ${
+          decision?.status === 'lost' && !decision?.blocked ? 'bg-danger' : 'bg-accent'
+        }`}
+      >
+        {saving ? 'Saving…' : label}
+      </button>
+      }
+    >
       <div className="space-y-5">
-        {restoredDraft && (
-          <p className="text-xs text-muted rounded-2xl bg-base px-3 py-2">We kept what you filled in earlier for this lead.</p>
-        )}
+        {restoredDraft && <Notice>We kept what you filled in earlier for this lead.</Notice>}
         {overdue && (
-          <p className="text-xs rounded-2xl bg-warning/10 text-ink px-3 py-2">
+          <Notice tone="warning">
             Follow-up was due {formatDateHuman(lead.next_followup_date)}
             {lead.next_action ? ` — ${lead.next_action}` : ''}. Logging this call sets the next one.
-          </p>
+          </Notice>
         )}
 
         <div>
-          <p className="text-sm font-semibold mb-2">Call outcome</p>
+          <p className="text-sm font-semibold mb-2.5">Call outcome</p>
           <div className="grid grid-cols-3 gap-2">
             {CALL_OUTCOMES.map((o) => (
               <button
@@ -261,13 +275,13 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
                   if (o.key !== 'IN') setSvChoice(null)
                 }}
                 aria-pressed={outcome === o.key}
-                className={`press rounded-xl py-2.5 text-xs font-semibold border ${
+                className={`press rounded-2xl h-14 flex flex-col items-center justify-center text-sm font-semibold border ${
                   outcome === o.key ? 'text-white border-transparent' : 'border-line text-ink'
                 }`}
                 style={outcome === o.key ? { backgroundColor: o.color } : {}}
               >
                 {o.key}
-                <div className="text-[9px] font-normal opacity-80 mt-0.5 leading-tight">{o.label}</div>
+                <span className="text-[0.6875rem] font-normal opacity-80 mt-0.5 leading-none">{o.label}</span>
               </button>
             ))}
           </div>
@@ -283,14 +297,14 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
 
         {outcome === 'IN' && !decision?.manual && (
           <Section title={visitBooked ? `Site visit booked — ${formatVisit(lead)}` : 'Schedule a site visit?'}>
-            <div className="flex gap-2">
+            <Chips>
               <Chip active={svChoice === 'schedule'} onClick={() => setSvChoice(svChoice === 'schedule' ? null : 'schedule')}>
                 {visitBooked ? 'Reschedule visit' : 'Schedule SV'}
               </Chip>
               <Chip active={svChoice === 'not_yet'} onClick={() => setSvChoice(svChoice === 'not_yet' ? null : 'not_yet')}>
                 {visitBooked ? 'Visit still on' : 'Not yet'}
               </Chip>
-            </div>
+            </Chips>
           </Section>
         )}
 
@@ -300,26 +314,26 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
 
         {decision?.needsReason && !decision.blocked && (
           <Section title="Why not interested?">
-            <div className="flex flex-wrap gap-1.5">
+            <Chips>
               {LOST_REASONS.map((r) => (
                 <Chip key={r} tone="danger" active={reason === r} onClick={() => setReason(reason === r ? '' : r)}>
                   {r}
                 </Chip>
               ))}
-            </div>
+            </Chips>
           </Section>
         )}
 
         {need && answered && (
           <Section title={`If you can, ask: ${need.label.toLowerCase()}`} hint="Optional — only saved if you fill it in.">
             {need.type === 'purpose' ? (
-              <div className="flex flex-wrap gap-1.5">
+              <Chips>
                 {LEAD_PURPOSES.map((p) => (
                   <Chip key={p} active={detail === p} onClick={() => setDetail(detail === p ? '' : p)}>
                     {p}
                   </Chip>
                 ))}
-              </div>
+              </Chips>
             ) : (
               <input
                 value={detail}
@@ -327,7 +341,7 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
                 inputMode={need.type === 'number' ? 'decimal' : 'text'}
                 placeholder={need.placeholder}
                 aria-label={need.label}
-                className="w-full rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
+                className={FIELD}
               />
             )}
           </Section>
@@ -351,31 +365,31 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
-            className="press w-full flex items-center justify-between px-3.5 py-3 text-sm font-semibold"
+            className="press w-full flex items-center justify-between px-3.5 h-12 text-sm font-semibold"
           >
             Notes & more details
             <IconCaretDown size={14} className={`text-muted transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
           </button>
           {moreOpen && (
-            <div className="px-3.5 pb-3.5 space-y-4 border-t border-line pt-3">
+            <div className="px-3.5 pb-4 space-y-5 border-t border-line pt-4">
               <Section title="Notes">
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   rows={2}
-                  className="w-full rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
+                  className={AREA}
                   placeholder="Anything worth remembering about this call"
                 />
               </Section>
               {need?.type !== 'purpose' && (
                 <Section title="Purpose">
-                  <div className="flex flex-wrap gap-1.5">
+                  <Chips>
                     {LEAD_PURPOSES.map((p) => (
                       <Chip key={p} active={purpose === p} onClick={() => setPurpose(purpose === p ? lead.purpose || '' : p)}>
                         {p}
                       </Chip>
                     ))}
-                  </div>
+                  </Chips>
                 </Section>
               )}
               {!lead.location_preference && need?.key !== 'location_preference' && (
@@ -384,7 +398,7 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="e.g. Sevoke Road, Siliguri"
-                    className="w-full rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
+                    className={FIELD}
                   />
                 </Section>
               )}
@@ -392,7 +406,7 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
                 <select
                   value={manualStage}
                   onChange={(e) => setManualStage(e.target.value)}
-                  className="w-full rounded-xl border border-line px-3 py-2.5 text-sm bg-base"
+                  className={FIELD}
                 >
                   <option value="">Automatic</option>
                   {STAGES.map((s) => (
@@ -413,18 +427,6 @@ export default function FollowUpSheet({ lead: leadProp, open, onClose, onSaved, 
           </p>
         )}
 
-        <div className="sticky bottom-0 -mx-5 px-5 pt-2 pb-1 bg-sheet">
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving || !outcome}
-            className={`press w-full py-4 rounded-full text-white font-medium disabled:opacity-50 ${
-              decision?.status === 'lost' && !decision?.blocked ? 'bg-danger' : 'bg-accent'
-            }`}
-          >
-            {saving ? 'Saving…' : label}
-          </button>
-        </div>
       </div>
     </Sheet>
   )

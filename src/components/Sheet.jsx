@@ -9,7 +9,7 @@ function markSheet(delta) {
   document.documentElement.classList.toggle('sheet-open', openSheets > 0)
 }
 
-export default function Sheet({ open, onClose, title, children }) {
+export default function Sheet({ open, onClose, title, children, footer }) {
   const [vv, setVv] = useState(null) // visible area when the keyboard is up
   const panel = useRef(null)
 
@@ -82,17 +82,32 @@ export default function Sheet({ open, onClose, title, children }) {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-            className="relative w-full max-w-md bg-sheet rounded-t-[2rem] shadow-card max-h-[88dvh] overflow-y-auto overscroll-contain safe-bottom"
-            style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch', ...(vv ? { maxHeight: vv.h - 8 } : {}) }}
+            className="relative w-full max-w-md bg-sheet rounded-t-[2rem] shadow-card max-h-[88dvh] flex flex-col overflow-hidden"
+            style={vv ? { maxHeight: vv.h - 8 } : undefined}
           >
-            <div className="sticky top-0 bg-sheet/95 backdrop-blur-xl px-5 pt-3 pb-3 border-b border-line flex items-center justify-between rounded-t-[2rem]">
+            {/* Title bar: solid and outside the scrolling area, so nothing slides under it. */}
+            <div className="relative flex-none bg-sheet px-5 pt-5 pb-3 border-b border-line flex items-center justify-between gap-3">
               <div className="w-9 h-1.5 rounded-full bg-line absolute left-1/2 -translate-x-1/2 top-2" />
-              <h2 className="text-lg font-semibold mt-2">{title}</h2>
-              <button onClick={onClose} aria-label="Close" className="press mt-2 h-9 w-9 flex items-center justify-center rounded-full bg-base text-muted">
+              <h2 className="text-[1.0625rem] font-semibold leading-tight truncate min-w-0">{title}</h2>
+              <button onClick={onClose} aria-label="Close" className="press flex-none h-9 w-9 flex items-center justify-center rounded-full bg-base text-muted">
                 <IconClose size={16} />
               </button>
             </div>
-            <div className="p-5">{children}</div>
+            <div
+              className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 ${footer ? 'pb-5' : 'pb-5 safe-bottom'}`}
+              style={{ touchAction: 'pan-y', WebkitOverflowScrolling: 'touch' }}
+            >
+              {children}
+            </div>
+            {/* Action bar: always visible, content never shows below it. */}
+            {footer && (
+              <div
+                className="flex-none bg-sheet border-t border-line px-5 pt-3"
+                style={{ paddingBottom: vv ? '0.75rem' : 'max(0.75rem, env(safe-area-inset-bottom))' }}
+              >
+                {footer}
+              </div>
+            )}
           </motion.div>
         </div>
       )}
