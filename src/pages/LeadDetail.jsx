@@ -6,8 +6,10 @@ import TopBar from '../components/TopBar.jsx'
 import Sheet from '../components/Sheet.jsx'
 import { StagePill, OutcomePill } from '../components/Pills.jsx'
 import FollowUpSheet from '../components/FollowUpSheet.jsx'
+import SiteVisitSheet from '../components/SiteVisitSheet.jsx'
+import { VISIT_FEEDBACK_MAP } from '../lib/lifecycle.js'
 import { DetailSkeleton } from '../components/Loader.jsx'
-import { IconWhatsapp, IconCall, IconCalendar, IconChevron } from '../components/Icons.jsx'
+import { IconWhatsapp, IconCall, IconCalendar, IconChevron, IconVisit } from '../components/Icons.jsx'
 import { useRegisterRefresh } from '../lib/RefreshContext.jsx'
 import {
   displayPhone,
@@ -27,6 +29,7 @@ export default function LeadDetail() {
   const [lead, setLead] = useState(null)
   const [activities, setActivities] = useState([])
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [visitOpen, setVisitOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [showFormAnswers, setShowFormAnswers] = useState(false)
@@ -48,6 +51,17 @@ export default function LeadDetail() {
   useEffect(() => {
     load()
   }, [load])
+
+  // After a call / visit save: update this screen in place from what the
+  // database returned — no full reload.
+  const handleSaved = useCallback(
+    (updated, act) => {
+      if (updated) setLead(updated)
+      if (act) setActivities((prev) => (prev.some((a) => a.id === act.id) ? prev : [act, ...prev]))
+      if (!updated || !act) load()
+    },
+    [load]
+  )
 
   // Lets the pull-down-to-refresh gesture re-run this page's own load().
   useRegisterRefresh(load)
@@ -151,6 +165,7 @@ export default function LeadDetail() {
           )}
           <Row label="Location" value={lead.location_preference || '—'} />
           {lead.purpose && <Row label="Purpose" value={lead.purpose} />}
+          {lead.status === 'lost' && lead.lost_reason && <Row label="Lost reason" value={lead.lost_reason} />}
           {lead.notes && <Row label="Notes" value={lead.notes} />}
         </div>
 
@@ -203,6 +218,28 @@ export default function LeadDetail() {
           )}
         </div>
 
+        {(lead.sv_date || lead.status === 'sv_scheduled' || lead.site_visit_at) && (
+          <div className="bg-white rounded-2xl border border-line/60 shadow-card p-4 flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <IconVisit size={16} className="text-accent" />
+                Site visit
+              </div>
+              <p className="text-[15px] font-medium mt-1">
+                {lead.sv_date
+                  ? `${formatDateHuman(lead.sv_date)}${lead.sv_time ? ` at ${formatTime(lead.sv_time)}` : ''}`
+                  : lead.status === 'sv_scheduled'
+                  ? 'Date not set'
+                  : 'Visited'}
+              </p>
+              {lead.site_visit_at && lead.sv_date && <p className="text-xs text-muted mt-0.5">Repeat visit — has visited before</p>}
+            </div>
+            <button onClick={() => setVisitOpen(true)} className="press px-3.5 py-2 rounded-xl bg-base border border-line text-sm font-semibold flex-shrink-0">
+              Update
+            </button>
+          </div>
+        )}
+
         {(isAdmin || lead.assigned_to === user.id) && (
           <div className="bg-white rounded-2xl border border-line/60 shadow-card p-4 flex items-center justify-between">
             <div>
@@ -221,9 +258,6 @@ export default function LeadDetail() {
           </div>
         )}
 
-        <button onClick={() => setSheetOpen(true)} className="press w-full py-3.5 rounded-full bg-ink text-white font-semibold">
-          Log call & update stage
-        </button>
 
         <div>
           <p className="text-sm font-semibold mb-2 mt-2">Activity timeline</p>
@@ -232,14 +266,20 @@ export default function LeadDetail() {
             {activities.map((a) => (
               <div key={a.id} className="bg-white rounded-xl border border-line/60 p-3.5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     {a.call_outcome && <OutcomePill code={a.call_outcome} />}
+                    {a.type === 'visit' && <VisitTag a={a} />}
                     <span className="text-xs text-muted">
                       {new Date(a.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} ·{' '}
                       {new Date(a.created_at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}
                     </span>
                   </div>
                 </div>
+                {a.type === 'visit' && visitLine(a) && <p className="text-sm mt-1.5">{visitLine(a)}</p>}
+                {a.type === 'call' && a.visit_date && (
+                  <p className="text-sm mt-1.5">Site visit set for {formatDateHuman(a.visit_date)}{a.visit_time ? ` · ${formatTime(a.visit_time)}` : ''}</p>
+                )}
+                {a.reason && a.type === 'call' && <p className="text-sm mt-1.5">Lost reason: {a.reason}</p>}
                 {a.next_action && <p className="text-sm mt-1.5">Next: {a.next_action}</p>}
                 {a.followup_date && (
                   <p className="text-xs text-muted mt-0.5">
@@ -263,7 +303,22 @@ export default function LeadDetail() {
         )}
       </div>
 
-      <FollowUpSheet lead={lead} open={sheetOpen} onClose={() => setSheetOpen(false)} onSaved={load} />
+      {/* Sticky actions — the main nav is hidden on this screen so these stay in thumb reach. */}
+      <div className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
+        <div className="mx-auto max-w-md px-4" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+          <div className="glass pointer-events-auto rounded-full border border-white/60 dark:border-white/10 shadow-card flex gap-1.5 p-1.5">
+            <button onClick={() => setSheetOpen(true)} className="press flex-1 h-12 rounded-full bg-ink text-white text-sm font-semibold flex items-center justify-center gap-2">
+              <IconCall size={16} /> Log call & update
+            </button>
+            <button onClick={() => setVisitOpen(true)} className="press h-12 px-4 rounded-full bg-base border border-line text-ink text-sm font-semibold flex items-center justify-center gap-1.5">
+              <IconVisit size={16} /> Site visit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <FollowUpSheet lead={lead} open={sheetOpen} onClose={() => setSheetOpen(false)} onSaved={handleSaved} history={activities} />
+      <SiteVisitSheet lead={lead} open={visitOpen} onClose={() => setVisitOpen(false)} onSaved={handleSaved} />
 
       <Sheet open={transferOpen} onClose={() => setTransferOpen(false)} title={`Transfer ${lead.name}`}>
         <div className="space-y-2">
@@ -296,4 +351,30 @@ function Row({ label, value, sub, mono }) {
       </div>
     </div>
   )
+}
+
+const VISIT_KIND = {
+  schedule: 'Visit scheduled',
+  reschedule: 'Visit rescheduled',
+  done: 'Visit done',
+  missed: 'Did not visit',
+  cancel: 'Visit cancelled'
+}
+
+function VisitTag({ a }) {
+  const kind = (a.reason || '').split(':')[0]
+  const bad = kind === 'missed' || kind === 'cancel'
+  return (
+    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${bad ? 'bg-danger/10 text-danger' : 'bg-accent/10 text-accent'}`}>
+      {VISIT_KIND[kind] || 'Site visit'}
+    </span>
+  )
+}
+
+function visitLine(a) {
+  const [kind, fb] = (a.reason || '').split(':')
+  const when = a.visit_date ? `${formatDateHuman(a.visit_date)}${a.visit_time ? ` · ${formatTime(a.visit_time)}` : ''}` : ''
+  if (kind === 'done') return [when && `Visited ${when}`, fb && VISIT_FEEDBACK_MAP[fb]?.label].filter(Boolean).join(' — ')
+  if (kind === 'missed' || kind === 'cancel') return when ? `Was booked for ${when}` : ''
+  return when ? `For ${when}` : ''
 }

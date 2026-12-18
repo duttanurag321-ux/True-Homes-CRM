@@ -349,3 +349,18 @@ html.dark .skeleton-shimmer::after {
   to { transform: rotate(360deg); }
 }
 .ptr-spin { animation: ptr-spin 0.8s linear infinite; }
+
+/* Main nav steps aside on a single lead and while a bottom sheet is open */
+.main-nav {
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+.main-nav--hidden,
+html.sheet-open .main-nav {
+  transform: translateY(140%);
+  opacity: 0;
+  pointer-events: none;
+}
+.main-nav--hidden * ,
+html.sheet-open .main-nav * {
+  pointer-events: none !important;
+}

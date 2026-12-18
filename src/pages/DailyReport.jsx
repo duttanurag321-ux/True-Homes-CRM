@@ -58,16 +58,22 @@ export default function DailyReport() {
     // that. It also needs to only count a stage if the lead's CURRENT status
     // still matches — if the mark got changed or undone later, it should
     // drop out of the report instead of lingering forever.
-    const leadIds = Array.from(latestPerLead.keys())
+    const leadIds = Array.from(new Set((acts || []).filter((a) => a.type === 'call' || a.type === 'visit').map((a) => a.lead_id)))
     let statusMap = new Map()
     if (leadIds.length) {
       const { data: currentLeads } = await supabase.from('leads').select('id,status').in('id', leadIds)
       statusMap = new Map((currentLeads || []).map((l) => [l.id, l.status]))
     }
 
+    // Stage moves come from calls AND site-visit updates (a walk-in marked
+    // SV Done has no call). Outcome counts above stay calls-only.
+    const latestStage = new Map()
+    ;(acts || []).forEach((a) => {
+      if (a.type === 'call' || a.type === 'visit') latestStage.set(a.lead_id, a)
+    })
     const stageMoves = (key) => {
       let count = 0
-      latestPerLead.forEach((a, leadId) => {
+      latestStage.forEach((a, leadId) => {
         if (a.stage_at_time === key && statusMap.get(leadId) === key) count++
       })
       return count

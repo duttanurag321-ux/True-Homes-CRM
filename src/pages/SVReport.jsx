@@ -67,7 +67,7 @@ export default function SVReport() {
     const leadIds = Array.from(new Set((acts || []).map((a) => a.lead_id)))
     let leads = []
     if (leadIds.length) {
-      const { data } = await supabase.from('leads').select('id,name,phone,status').in('id', leadIds)
+      const { data } = await supabase.from('leads').select('id,name,phone,status,sv_date').in('id', leadIds)
       leads = data || []
     }
 
@@ -103,7 +103,10 @@ export default function SVReport() {
     latestScheduled.forEach((a, leadId) => {
       const lead = leadMap.get(leadId)
       if (!lead || lead.status !== 'sv_scheduled') return // mark was changed/undone since
-      const d = a.followup_date
+      // The appointment date lives on the lead (sv_date). Older entries from
+      // before it existed used the follow-up date as the visit date.
+      const cleared = a.type === 'visit' && (a.reason === 'missed' || a.reason === 'cancel')
+      const d = lead.sv_date || (cleared ? null : a.visit_date || a.followup_date)
       if (d && map[d]) map[d].scheduled.push(lead)
     })
 
@@ -112,7 +115,8 @@ export default function SVReport() {
       if (!lead) return
       const rank = STAGE_ORDER.indexOf(lead.status)
       if (rank < SV_DONE_RANK) return // reverted back before SV Done — mark no longer counts
-      const d = toLocalDateStr(a.created_at)
+      // A visit recorded later (e.g. a walk-in logged next day) counts on the day it happened.
+      const d = a.visit_date || toLocalDateStr(a.created_at)
       if (map[d]) map[d].done.push(lead)
     })
 

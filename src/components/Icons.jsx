@@ -25,7 +25,9 @@ import {
   Tray,
   SlidersHorizontal,
   Calendar,
-  ListChecks
+  ListChecks,
+  MapPin,
+  CaretDown
 } from '@phosphor-icons/react'
 
 // `size` keeps its old per-icon default when the caller doesn't pass one;
@@ -58,3 +60,5 @@ export const IconInbox = wrap(Tray, 20)
 export const IconFilter = wrap(SlidersHorizontal, 20)
 export const IconCalendar = wrap(Calendar, 18)
 export const IconWorkQueue = wrap(ListChecks, 24)
+export const IconVisit = wrap(MapPin, 20)
+export const IconCaretDown = wrap(CaretDown, 16)

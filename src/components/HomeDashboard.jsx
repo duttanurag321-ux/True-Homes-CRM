@@ -41,7 +41,11 @@ export default function HomeDashboard() {
       supabase.from('app_settings').select('sv_monthly_target').eq('id', 1).maybeSingle(),
       scopeLead(supabase.from('leads').select('id', { count: 'exact', head: true })).gte('created_at', dayStart).lte('created_at', dayEnd),
       scopeLead(supabase.from('leads').select('id', { count: 'exact', head: true })).gte('created_at', monthStart).lte('created_at', monthEnd),
-      scopeLead(supabase.from('leads').select('id,name,next_followup_time')).eq('status', 'sv_scheduled').eq('next_followup_date', today),
+      // Visit date lives in sv_date; leads scheduled before it existed (or
+      // moved to SV Scheduled by hand) fall back to the follow-up date.
+      scopeLead(supabase.from('leads').select('id,name,sv_time,next_followup_time'))
+        .eq('status', 'sv_scheduled')
+        .or(`sv_date.eq.${today},and(sv_date.is.null,next_followup_date.eq.${today})`),
       isAdmin
         ? supabase.from('leads').select('id', { count: 'exact', head: true }).is('assigned_to', null)
         : Promise.resolve({ count: 0 }),
@@ -95,11 +99,11 @@ export default function HomeDashboard() {
       monthlyWon++
     })
 
-    const scheduledToday = (scheduledTodayRows || []).slice().sort((a, b) => {
-      if (!a.next_followup_time && !b.next_followup_time) return 0
-      if (!a.next_followup_time) return 1
-      if (!b.next_followup_time) return -1
-      return a.next_followup_time.localeCompare(b.next_followup_time)
+    const scheduledToday = (scheduledTodayRows || []).map((l) => ({ ...l, visitTime: l.sv_time || l.next_followup_time })).sort((a, b) => {
+      if (!a.visitTime && !b.visitTime) return 0
+      if (!a.visitTime) return 1
+      if (!b.visitTime) return -1
+      return a.visitTime.localeCompare(b.visitTime)
     })
 
     setData({
@@ -171,7 +175,7 @@ export default function HomeDashboard() {
               <Link key={l.id} to={`/leads/${l.id}`} className="press flex items-center justify-between text-sm">
                 <span className="font-medium truncate">{l.name}</span>
                 <span className="text-xs text-muted flex-shrink-0 ml-2">
-                  {l.next_followup_time ? formatTime(l.next_followup_time) : 'Time not specified'}
+                  {l.visitTime ? formatTime(l.visitTime) : 'Time not specified'}
                 </span>
               </Link>
             ))}
